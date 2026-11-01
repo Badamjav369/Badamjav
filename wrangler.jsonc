@@ -1,0 +1,10 @@
+// Lets Cloudflare Workers serve the built site (the dist folder) as static files.
+// Not needed for Cloudflare Pages, and harmless there.
+{
+  "name": "badamjav",
+  "compatibility_date": "2025-09-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page"
+  }
+}
