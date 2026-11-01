@@ -1,0 +1,105 @@
+---
+import Base from '../layouts/Base.astro';
+import Logo from '../components/Logo.astro';
+import Controls from '../components/Controls.astro';
+import { getContent, localePath } from '../i18n';
+
+// A missing page could be in either language, so this one speaks both.
+const en = getContent('en');
+const mn = getContent('mn');
+---
+
+<Base title={`404 | ${en.hero.name}`} description={en.notFound.title} lang="en">
+  <main class="nf wrap">
+    <a class="nf-logo" href={localePath('en', '/')}>
+      <Logo size={40} />
+      <span class="logo-word">{en.hero.name}</span>
+    </a>
+    <div class="nf-theme"><Controls locale="en" /></div>
+    <svg class="nf-ghost" viewBox="0 0 450 282" aria-hidden="true">
+      <polygon points="225,0 450,130 225,260 0,130"></polygon>
+    </svg>
+    <h1 class="nf-code extrude">404</h1>
+    <p class="nf-text">{en.notFound.title}</p>
+    <p class="nf-text nf-text--mn" lang="mn">{mn.notFound.title}</p>
+    <div class="nf-links">
+      <a class="btn btn--orange" href={localePath('en', '/')}>{en.notFound.back}</a>
+      <a class="btn btn--outline" href={localePath('mn', '/')} lang="mn">{mn.notFound.back}</a>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .nf {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 20px;
+    min-height: 100svh;
+  }
+
+  .nf-logo {
+    position: absolute;
+    top: 22px;
+    left: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    font-size: 16px;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .nf-theme {
+    position: absolute;
+    top: 22px;
+    right: 0;
+  }
+
+  .nf-ghost {
+    position: absolute;
+    right: 0;
+    top: 50%;
+    z-index: -1;
+    width: min(46vw, 450px);
+    translate: 0 -50%;
+    overflow: visible;
+  }
+
+  .nf-ghost polygon {
+    fill: none;
+    stroke: var(--color-soft);
+    stroke-width: 1.5;
+    stroke-dasharray: 6 7;
+  }
+
+  .nf-code {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(6rem, 20vw, 14rem);
+    line-height: 1;
+    letter-spacing: -0.05em;
+  }
+
+  .nf-text {
+    margin: 0;
+    font-size: clamp(1.1rem, 2vw, 1.5rem);
+    font-weight: 500;
+  }
+
+  .nf-text--mn {
+    margin-top: -12px;
+    color: var(--color-muted);
+  }
+
+  .nf-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 8px;
+  }
+</style>

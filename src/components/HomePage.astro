@@ -1,0 +1,27 @@
+---
+/**
+ * The home page, in either language. Used by pages/index.astro and pages/mn/index.astro.
+ */
+import Base from '../layouts/Base.astro';
+import Hero from './Hero.astro';
+import WorkStack from './WorkStack.astro';
+import Hobbies from './Hobbies.astro';
+import Contact from './Contact.astro';
+import { getContent, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getContent(locale);
+---
+
+<Base title={t.meta.title} description={t.meta.description} lang={t.lang} path="/">
+  <Hero t={t} locale={locale} />
+  <main>
+    <WorkStack t={t} locale={locale} />
+    <Hobbies t={t} />
+  </main>
+  <Contact t={t} />
+</Base>

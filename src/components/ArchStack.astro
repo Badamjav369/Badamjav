@@ -1,0 +1,167 @@
+---
+/**
+ * A project's architecture as a stack of layers, top (client) to bottom (storage).
+ * A small orange dot travels through it like a request.
+ */
+import Slab from './Slab.astro';
+import type { Layer } from '../i18n';
+
+interface Props {
+  layers: Layer[];
+  label: string;
+}
+
+const { layers, label } = Astro.props;
+
+const S = 180;
+const D = 14;
+const HW = +(S * 0.866).toFixed(2);
+const HH = S / 2;
+const GAP = 90;
+const TOP = 20;
+const LX = 2 * HW + 60; // where the labels start
+
+const rows = layers.map((l, i) => ({ ...l, i, top: TOP + i * GAP, vy: TOP + i * GAP + HH }));
+const drawOrder = [...rows].reverse();
+const last = rows[rows.length - 1];
+const height = TOP + (rows.length - 1) * GAP + 2 * HH + D + 24;
+const dotFrom = TOP + 2 * HH;
+const dotTo = last.top + 2 * HH;
+---
+
+<svg class="arch" viewBox={`0 0 660 ${height}`} role="img" aria-label={label} data-arch data-from={dotFrom} data-to={dotTo}>
+  <g class="arch-guides" aria-hidden="true">
+    <line x1="0" y1={TOP + HH} x2="0" y2={last.vy + D} />
+    <line x1={HW} y1={TOP + 2 * HH} x2={HW} y2={last.top + 2 * HH + D + 16} />
+    <line x1={2 * HW} y1={TOP + HH} x2={2 * HW} y2={last.vy + D} />
+  </g>
+
+  {
+    drawOrder.map((r) => (
+      <g transform={`translate(0 ${r.top})`}>
+        <g data-arch-layer data-index={r.i}>
+          <Slab material={r.material} size={S} depth={D} />
+        </g>
+      </g>
+    ))
+  }
+
+  <g data-request aria-hidden="true">
+    <circle cx={HW} cy={dotFrom} r="16" fill="#FF6A00" opacity="0.25"></circle>
+    <circle cx={HW} cy={dotFrom} r="7" fill="#FF6A00" stroke="#fff" stroke-width="2"></circle>
+  </g>
+
+  {
+    rows.map((r) => (
+      <g class="arch-label" data-arch-label data-index={r.i}>
+        <line class="arch-leader" x1={2 * HW} y1={r.vy} x2={2 * HW + 46} y2={r.vy} />
+        <circle cx={2 * HW} cy={r.vy} r="5" fill="#000" />
+        <text class="arch-name" x={LX} y={r.vy - 2}>{r.name}</text>
+        <text class="arch-detail" x={LX} y={r.vy + 24}>{r.detail}</text>
+      </g>
+    ))
+  }
+</svg>
+
+<style>
+  .arch {
+    display: block;
+    width: 100%;
+    max-width: 660px;
+    height: auto;
+    overflow: visible;
+  }
+
+  .arch-guides line {
+    stroke: var(--color-line);
+    stroke-width: 1;
+    stroke-dasharray: 5 6;
+  }
+
+  .arch-leader {
+    stroke: var(--color-soft);
+    stroke-width: 1;
+  }
+
+  .arch-name {
+    font-family: var(--font-sans);
+    font-size: 22px;
+    font-weight: 700;
+    fill: var(--color-ink);
+  }
+
+  .arch-detail {
+    font-family: var(--font-sans);
+    font-size: 18px;
+    fill: var(--color-muted);
+  }
+
+  /* The diagram shrinks on phones, so its type is drawn larger to stay readable. */
+  @media (max-width: 600px) {
+    .arch-name {
+      font-size: 30px;
+    }
+
+    .arch-detail {
+      font-size: 25px;
+      transform: translateY(8px);
+    }
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+  import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+  gsap.registerPlugin(ScrollTrigger);
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  for (const svg of document.querySelectorAll<SVGSVGElement>('[data-arch]')) {
+    const layers = Array.from(svg.querySelectorAll<SVGGElement>('[data-arch-layer]')).sort(
+      (a, b) => Number(a.dataset.index) - Number(b.dataset.index),
+    );
+    const labels = Array.from(svg.querySelectorAll<SVGGElement>('[data-arch-label]'));
+    const request = svg.querySelector<SVGGElement>('[data-request]')!;
+    const travel = Number(svg.dataset.to) - Number(svg.dataset.from);
+
+    if (reduce) {
+      gsap.set(request, { opacity: 0 });
+      continue;
+    }
+
+    gsap.set(layers, { y: -48, opacity: 0 });
+    gsap.set(labels, { opacity: 0, x: -10 });
+    gsap.set(request, { opacity: 0 });
+
+    // A request going down to storage and back, over and over.
+    const loop = gsap
+      .timeline({ repeat: -1, repeatDelay: 0.6, paused: true })
+      .set(request, { y: 0, opacity: 1 })
+      .to(request, { y: travel, duration: 1.4, ease: 'power1.inOut' })
+      .to(request, { y: 0, duration: 1.1, ease: 'power1.inOut' }, '+=0.25');
+
+    ScrollTrigger.create({
+      trigger: svg,
+      start: 'top 75%',
+      once: true,
+      onEnter: () => {
+        gsap
+          .timeline()
+          .to(layers, { y: 0, opacity: 1, duration: 0.8, stagger: 0.14, ease: 'power3.out' })
+          .to(labels, { opacity: 1, x: 0, duration: 0.5, stagger: 0.1 }, 0.3)
+          .add(() => loop.play());
+      },
+    });
+
+    // Only animate the request while the diagram is on screen.
+    ScrollTrigger.create({
+      trigger: svg,
+      start: 'top bottom',
+      end: 'bottom top',
+      onLeave: () => loop.pause(),
+      onLeaveBack: () => loop.pause(),
+      onEnterBack: () => loop.progress() > 0 && loop.play(),
+      onEnter: () => loop.progress() > 0 && loop.play(),
+    });
+  }
+</script>

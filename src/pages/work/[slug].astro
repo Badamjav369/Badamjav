@@ -1,0 +1,15 @@
+---
+import ProjectPage from '../../components/ProjectPage.astro';
+import ShowcasePage from '../../components/ShowcasePage.astro';
+import { getContent } from '../../i18n';
+
+export function getStaticPaths() {
+  return getContent('en').projects.map((p, index) => ({ params: { slug: p.slug }, props: { index } }));
+}
+
+const { index } = Astro.props as { index: number };
+// Projects with their own look get the showcase page, painted in their colours.
+const themed = Boolean(getContent('en').projects[index].theme);
+---
+
+{themed ? <ShowcasePage locale="en" index={index} /> : <ProjectPage locale="en" index={index} />}

@@ -1,0 +1,55 @@
+---
+import '@fontsource-variable/unbounded';
+import '@fontsource-variable/onest';
+import '../styles/global.css';
+import MaterialDefs from '../components/MaterialDefs.astro';
+import { locales, localePath, type Locale } from '../i18n';
+
+interface Props {
+  title: string;
+  description: string;
+  lang?: string;
+  /** Locale-independent path of this page ("/", "/work/x/"), used for hreflang links. */
+  path?: string;
+}
+
+const { title, description, lang = 'en', path } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#ffffff" />
+    <!-- Light or dark before the first paint: the saved choice, otherwise the system's. -->
+    <script is:inline>
+      (() => {
+        let theme = null;
+        try {
+          theme = localStorage.getItem('theme');
+        } catch {}
+        if (theme !== 'light' && theme !== 'dark') {
+          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        document.documentElement.dataset.theme = theme;
+        if (theme === 'dark') document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#0f0f11');
+      })();
+    </script>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {
+      path &&
+        locales.map((l: Locale) => <link rel="alternate" hreflang={l} href={localePath(l, path)} />)
+    }
+  </head>
+  <body>
+    <MaterialDefs />
+    <slot />
+  </body>
+</html>

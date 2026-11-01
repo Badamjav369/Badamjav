@@ -1,0 +1,546 @@
+---
+/**
+ * A project page, in either language. Used by pages/work/[slug].astro and pages/mn/work/[slug].astro.
+ */
+import Base from '../layouts/Base.astro';
+import ArchStack from './ArchStack.astro';
+import Controls from './Controls.astro';
+import Logo from './Logo.astro';
+import { getContent, localePath, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  index: number;
+}
+
+const { locale, index } = Astro.props;
+const t = getContent(locale);
+const p = t.projects[index];
+const total = t.projects.length;
+const next = t.projects[(index + 1) % total];
+const pad = (n: number) => String(n).padStart(2, '0');
+const num = pad(index + 1);
+const [mainShot, ...otherShots] = p.screenshots;
+const path = `/work/${p.slug}/`;
+const nextHref = localePath(locale, `/work/${next.slug}/`);
+---
+
+<Base title={`${p.title} | ${t.hero.name}`} description={p.summary} lang={t.lang} path={path}>
+  <div class="project">
+    <aside class={`panel panel--${p.material} grain`}>
+      <div class="panel-top">
+        <a class="panel-back" href={`${localePath(locale, '/')}#work`}>
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          {t.project.back}
+        </a>
+        <Controls locale={locale} path={path} slotOnDesktop={false} />
+      </div>
+
+      <div class="panel-num" aria-hidden="true" data-panel-num>{num}</div>
+
+      <div class="panel-foot">
+        <h1 class="panel-title" data-panel-title>{p.title}</h1>
+        <dl class="panel-meta">
+          <div><dt>{t.project.year}</dt><dd>{p.year}</dd></div>
+          <div><dt>{t.project.role}</dt><dd>{p.role}</dd></div>
+        </dl>
+      </div>
+
+      <div class="panel-capsule chrome-pill" aria-hidden="true"></div>
+    </aside>
+
+    <main class="project-main">
+      <div class="project-top">
+        <div class="top-left">
+          <a class="home-logo" href={localePath(locale, '/')} aria-label={t.hero.name}>
+            <Logo size={38} />
+          </a>
+          <span class="counter">{num} / {pad(total)}</span>
+        </div>
+        <a class="next-link" href={nextHref}>
+          {t.project.next}: {next.name}
+          <span class={`chip mat-${next.material}`} aria-hidden="true"></span>
+        </a>
+      </div>
+
+      <p class="summary">{p.summary}</p>
+
+      {
+        p.facts && (
+          <dl class="facts">
+            {p.facts.map((f) => (
+              <div>
+                <dt>{f.label}</dt>
+                <dd>{f.value}</dd>
+              </div>
+            ))}
+          </dl>
+        )
+      }
+
+      {p.status && <p class="status"><span class="status-dot" aria-hidden="true"></span>{p.status}</p>}
+
+      <div class="ctas">
+        {
+          p.links.map((l, i) => (
+            <a
+              class:list={['btn', i === 0 ? 'btn--orange' : 'btn--outline']}
+              href={l.href}
+              {...(l.href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+            >
+              {l.label}
+            </a>
+          ))
+        }
+      </div>
+
+      {
+        p.points && (
+          <div class="points">
+            {p.points.map((pt) => (
+              <section>
+                <h2 class="block-title">{pt.title}</h2>
+                <ul>
+                  {pt.items.map((it) => (
+                    <li>{it}</li>
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        )
+      }
+
+      <section class="block" aria-labelledby="built-title">
+        <h2 id="built-title" class="block-title">{p.planned ? t.project.plannedBuilt : t.project.built}</h2>
+        <ArchStack layers={p.layers} label={p.layers.map((l) => `${l.name}: ${l.detail}`).join(', ')} />
+      </section>
+
+      {p.screenshots.length > 0 && (
+      <section class="block" aria-labelledby="screens-title">
+        <h2 id="screens-title" class="block-title">{t.project.screens}</h2>
+        <div class="shots">
+          {
+            mainShot && (
+              <figure class="shot shot--main">
+                {mainShot.src ? <img src={mainShot.src} alt={mainShot.label} loading="lazy" /> : <span>[Screenshot: {mainShot.label}]</span>}
+              </figure>
+            )
+          }
+          {
+            otherShots.map((s, i) => (
+              <figure class:list={['shot', i % 2 === 1 && 'shot--dark']}>
+                {s.src ? <img src={s.src} alt={s.label} loading="lazy" /> : <span>[Screenshot: {s.label}]</span>}
+              </figure>
+            ))
+          }
+        </div>
+      </section>
+      )}
+
+      <a class={`next-bar mat-${next.material} grain`} href={nextHref}>
+        <span>
+          <span class="next-bar-kicker">{t.project.next}</span>
+          <span class="next-bar-name">{next.title}</span>
+        </span>
+        <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+        </svg>
+      </a>
+    </main>
+  </div>
+</Base>
+
+<style>
+  .project {
+    display: flex;
+    flex-direction: column;
+  }
+
+  @media (min-width: 1024px) {
+    .project {
+      flex-direction: row;
+      align-items: flex-start;
+    }
+  }
+
+  /* Left panel, made of the project's own material. */
+  .panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 32px;
+    min-height: 460px;
+    box-sizing: border-box;
+    padding: 20px 20px 28px;
+    overflow: hidden;
+    color: #000;
+  }
+
+  @media (min-width: 1024px) {
+    .panel {
+      position: sticky;
+      top: 0;
+      flex: 0 0 43%;
+      height: 100svh;
+      padding: 40px 48px 48px;
+    }
+  }
+
+  .panel--orange {
+    background: linear-gradient(160deg, #ff8a3d 0%, #ff6a00 55%, #e04e00 100%);
+  }
+
+  .panel--glass {
+    background: linear-gradient(160deg, #f7fbff 0%, #c9dae8 60%, #a9c0d3 100%);
+  }
+
+  .panel--chrome {
+    background: linear-gradient(160deg, #ffffff 0%, #c3c8ce 30%, #f4f5f7 48%, #8a9097 75%, #d9dce0 100%);
+  }
+
+  .panel--ceramic {
+    background: linear-gradient(160deg, #fffdf8 0%, #f1e8d5 55%, #e2d3b4 100%);
+  }
+
+  .panel--clay {
+    background: linear-gradient(160deg, #e9e1ff 0%, #c3b2ff 50%, #a08ceb 100%);
+  }
+
+  .panel-top {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .panel-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 18px 0 12px;
+    border-radius: 999px;
+    background: #000;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .panel-num {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(8rem, 21vw, 19rem);
+    line-height: 0.8;
+    letter-spacing: -0.06em;
+  }
+
+  .panel-title {
+    margin: 0;
+    max-width: 12ch;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.9rem, 3.8vw, 3.4rem);
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+  }
+
+  .panel-meta {
+    display: flex;
+    gap: 40px;
+    margin: 24px 0 0;
+    font-size: 15px;
+  }
+
+  .panel-meta dt {
+    font-weight: 600;
+  }
+
+  .panel-meta dd {
+    margin: 4px 0 0;
+  }
+
+  .panel-capsule {
+    position: absolute;
+    right: -24px;
+    top: 42%;
+    width: clamp(120px, 13vw, 200px);
+    aspect-ratio: 20 / 7;
+    rotate: -24deg;
+    pointer-events: none;
+  }
+
+  /* Right side. */
+  .project-main {
+    flex: 1;
+    min-width: 0;
+    box-sizing: border-box;
+    padding: 28px 20px 64px;
+  }
+
+  @media (min-width: 1024px) {
+    .project-main {
+      padding: 44px clamp(40px, 5.5vw, 80px) 80px;
+    }
+  }
+
+  .project-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  /* On wide screens the pinned controls sit in this column's top-right corner, so the "Next" link
+     makes room for them. */
+  @media (min-width: 1024px) {
+    .project-top {
+      padding-right: 190px;
+    }
+  }
+
+  .top-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .home-logo {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    margin-left: -5px;
+  }
+
+  .counter {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+
+  .next-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    color: inherit;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .next-link:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px 40px;
+    margin: 36px 0 0;
+  }
+
+  .facts div {
+    display: flex;
+    flex-direction: column-reverse;
+  }
+
+  .facts dd {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(2rem, 3.6vw, 2.75rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .facts dt {
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 32px 0 0;
+    padding: 12px 18px;
+    border-radius: 999px;
+    background: var(--color-surface);
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  .status-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--color-orange);
+  }
+
+  .summary {
+    margin: clamp(32px, 6vw, 72px) 0 0;
+    max-width: 24ch;
+    font-size: clamp(1.35rem, 2.4vw, 2rem);
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 32px;
+  }
+
+  .block {
+    margin-top: clamp(64px, 8vw, 104px);
+  }
+
+  .points {
+    display: grid;
+    gap: 40px;
+    margin-top: clamp(56px, 7vw, 88px);
+  }
+
+  @media (min-width: 720px) {
+    .points {
+      grid-template-columns: 1.4fr 1fr;
+    }
+  }
+
+  .points .block-title {
+    margin-bottom: 18px;
+  }
+
+  .points ul {
+    display: grid;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .points li {
+    position: relative;
+    padding-left: 26px;
+    font-size: 17px;
+    line-height: 1.45;
+  }
+
+  .points li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.45em;
+    width: 12px;
+    height: 12px;
+    border-radius: 4px;
+    background: linear-gradient(135deg, #ffb070, #ff5a00);
+    transform: rotate(45deg) scale(0.8);
+  }
+
+  .block-title {
+    margin: 0 0 32px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+
+  .shots {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+  }
+
+  .shot {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 18px;
+    background: #f3f3f3;
+    box-shadow: 0 30px 60px -32px rgb(0 0 0 / 0.4);
+    font-size: 14px;
+    color: var(--color-muted);
+    text-align: center;
+    padding: 12px;
+  }
+
+  .shot--main {
+    grid-column: 1 / -1;
+    aspect-ratio: 16 / 9;
+  }
+
+  .shot--dark {
+    background: #111;
+    color: #a3a3a3;
+  }
+
+  .shot img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .shot:has(img) {
+    padding: 0;
+  }
+
+  .next-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-top: clamp(64px, 8vw, 104px);
+    padding: 24px 28px;
+    border-radius: 22px;
+    color: #000;
+    text-decoration: none;
+    overflow: hidden;
+    transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+
+  .next-bar:hover {
+    transform: translateY(-4px);
+  }
+
+  .next-bar-kicker {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .next-bar-name {
+    display: block;
+    margin-top: 4px;
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 2.4vw, 1.9rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+</style>
+
+<script>
+  import { gsap } from 'gsap';
+
+  if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    gsap
+      .timeline({ defaults: { ease: 'power3.out' } })
+      .from('[data-panel-num]', { yPercent: 40, opacity: 0, duration: 0.9 })
+      .from('[data-panel-title]', { y: 20, opacity: 0, duration: 0.7 }, 0.2)
+      .from('.panel-capsule', { scale: 0.6, opacity: 0, duration: 0.9, ease: 'back.out(1.6)' }, 0.3);
+  }
+</script>

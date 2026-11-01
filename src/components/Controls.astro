@@ -1,0 +1,113 @@
+---
+/**
+ * The two small controls in one frosted-glass capsule: day/night, then the language.
+ * Without a `path` (the 404 page speaks both languages) it holds only the day/night switch.
+ * The capsule stays pinned to the top-right corner of the screen while the page scrolls;
+ * an empty slot of the same size keeps its place in the bar.
+ */
+import ThemeToggle from './ThemeToggle.astro';
+import LangSwitch from './LangSwitch.astro';
+import { getContent, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  /** Locale-independent path of the current page, for the language switch. */
+  path?: string;
+  /** Keep an empty slot in the layout on wide screens too (off where the bar is not at the page's right edge). */
+  slotOnDesktop?: boolean;
+}
+
+const { locale, path, slotOnDesktop = true } = Astro.props;
+const t = getContent(locale);
+---
+
+<span class:list={['controls-slot', { 'controls-slot--phone': !slotOnDesktop }, { 'controls-slot--short': !path }]} aria-hidden="true"></span>
+<div class="controls" role="group" aria-label={t.theme.controls} data-controls>
+  <ThemeToggle locale={locale} />
+  {
+    path && (
+      <>
+        <span class="controls-divider" aria-hidden="true" />
+        <LangSwitch locale={locale} path={path} />
+      </>
+    )
+  }
+</div>
+
+<style>
+  .controls-slot {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 168px;
+    height: 46px;
+  }
+
+  .controls-slot--short {
+    width: 70px;
+  }
+
+  @media (min-width: 1024px) {
+    .controls-slot--phone {
+      display: none;
+    }
+  }
+
+  /* Pinned to the screen, lined up with the page's right edge. */
+  .controls {
+    position: fixed;
+    z-index: 1000;
+    top: 22px;
+    right: max(20px, calc((100vw - var(--sbw, 0px) - 1240px) / 2));
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 6px;
+    padding: 4px;
+    border-radius: 999px;
+    border: 1px solid var(--ctl-border);
+    background: var(--ctl-bg);
+    backdrop-filter: blur(14px) saturate(1.4);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    box-shadow: var(--ctl-shadow);
+    transition:
+      background-color 0.4s ease,
+      border-color 0.4s ease,
+      box-shadow 0.4s ease;
+  }
+
+  @media (min-width: 768px) {
+    .controls {
+      right: max(60px, calc((100vw - var(--sbw, 0px) - 1240px) / 2));
+    }
+  }
+
+  /* Once the page scrolls under it, the glass gets a little thicker so it reads over anything. */
+  .controls.is-floating {
+    background: color-mix(in srgb, var(--ctl-bg) 100%, var(--color-paper) 20%);
+    box-shadow:
+      0 16px 36px -14px rgb(0 0 0 / 0.4),
+      inset 0 1px 0 rgb(255 255 255 / 0.25);
+  }
+
+  .controls-divider {
+    width: 1px;
+    height: 18px;
+    background: var(--ctl-border);
+  }
+</style>
+
+<script>
+  // 100vw counts the scrollbar on Windows; subtract it so the capsule lines up with the page's right edge.
+  const measure = () =>
+    document.documentElement.style.setProperty('--sbw', `${window.innerWidth - document.documentElement.clientWidth}px`);
+  measure();
+  window.addEventListener('resize', measure);
+
+  // Move the capsule to the top level of the page. Inside the header it was trapped in the header's
+  // own layer, so sections further down could paint over it while scrolling.
+  const bars = document.querySelectorAll<HTMLElement>('[data-controls]');
+  bars.forEach((b) => document.body.appendChild(b));
+  const update = () => bars.forEach((b) => b.classList.toggle('is-floating', window.scrollY > 40));
+  update();
+  window.addEventListener('scroll', update, { passive: true });
+</script>

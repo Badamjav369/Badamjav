@@ -1,0 +1,42 @@
+---
+/**
+ * The logo mark: three stacked layers, glossy orange on chrome on black rubber.
+ * Inside a link, pointing at it pulls the layers slightly apart (see .logo-mark in global.css).
+ * `dark` swaps the black bottom layer for a light one, for black backgrounds.
+ * `intro` drops the layers into place one by one when the page opens.
+ */
+interface Props {
+  size?: number;
+  dark?: boolean;
+  intro?: boolean;
+  class?: string;
+}
+
+const { size = 28, dark = false, intro = false, class: className } = Astro.props;
+
+const base = dark ? ['#F2F2F2', '#CFCFCF', '#B5B5B5'] : ['#1A1A1A', '#111111', '#000000'];
+const layers = [
+  { y: 40, top: base[0], left: base[1], right: base[2], cls: 's-base' },
+  { y: 24, top: 'url(#m-cr-top)', left: '#9AA0A6', right: '#5C6167', cls: 's-mid' },
+  { y: 8, top: 'url(#m-or-top)', left: '#C94A00', right: '#7A2B00', cls: 's-top', gloss: true },
+];
+---
+
+<svg
+  class:list={['logo-mark', { 'logo-mark--intro': intro }, className]}
+  width={size}
+  height={size}
+  viewBox="0 0 100 100"
+  aria-hidden="true"
+>
+  {
+    layers.map((l) => (
+      <g class:list={['s', l.cls]}>
+        <polygon points={`10,${l.y + 23} 50,${l.y + 46} 50,${l.y + 53} 10,${l.y + 30}`} fill={l.left} />
+        <polygon points={`50,${l.y + 46} 90,${l.y + 23} 90,${l.y + 30} 50,${l.y + 53}`} fill={l.right} />
+        <polygon points={`50,${l.y} 90,${l.y + 23} 50,${l.y + 46} 10,${l.y + 23}`} fill={l.top} />
+        {l.gloss && <polygon points={`50,${l.y} 90,${l.y + 23} 50,${l.y + 46} 10,${l.y + 23}`} fill="url(#m-gloss)" />}
+      </g>
+    ))
+  }
+</svg>

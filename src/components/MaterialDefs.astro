@@ -1,0 +1,120 @@
+---
+/**
+ * Shared SVG paint for every material on the site.
+ * Rendered once per page by the layout; any SVG on the page can use url(#m-...).
+ */
+---
+
+<svg class="mat-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <!-- Glossy orange plastic -->
+    <linearGradient id="m-or-top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFB070"></stop>
+      <stop offset="0.4" stop-color="#FF7A1A"></stop>
+      <stop offset="1" stop-color="#FF5A00"></stop>
+    </linearGradient>
+    <linearGradient id="m-gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.6"></stop>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0"></stop>
+    </linearGradient>
+
+    <!-- Both sides of a rounded slab in one band: the lit left side, then the right side in the material's own tone. -->
+    <linearGradient id="m-or-side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#E0560A"></stop>
+      <stop offset="0.45" stop-color="#F0670F"></stop>
+      <stop offset="0.55" stop-color="#C04A06"></stop>
+      <stop offset="1" stop-color="#A83F04"></stop>
+    </linearGradient>
+
+    <!-- Chrome -->
+    <linearGradient id="m-cr-top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"></stop>
+      <stop offset="0.28" stop-color="#C3C8CE"></stop>
+      <stop offset="0.45" stop-color="#F4F5F7"></stop>
+      <stop offset="0.68" stop-color="#8A9097"></stop>
+      <stop offset="1" stop-color="#E4E6E9"></stop>
+    </linearGradient>
+
+    <!-- Both sides of a rounded slab in one band: the lit left side, then the right side in the material's own tone. -->
+    <linearGradient id="m-cr-side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#A9AEB4"></stop>
+      <stop offset="0.45" stop-color="#C9CDD2"></stop>
+      <stop offset="0.55" stop-color="#8D9399"></stop>
+      <stop offset="1" stop-color="#7A8086"></stop>
+    </linearGradient>
+
+    <!-- Frosted glass -->
+    <linearGradient id="m-gl-top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.85"></stop>
+      <stop offset="1" stop-color="#B9CEDF" stop-opacity="0.55"></stop>
+    </linearGradient>
+
+    <!-- Both sides of a rounded slab in one band: the lit left side, then the right side in the material's own tone. -->
+    <linearGradient id="m-gl-sides" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#B3C6D5" stop-opacity="0.85"></stop>
+      <stop offset="0.45" stop-color="#A3B9CB" stop-opacity="0.85"></stop>
+      <stop offset="0.55" stop-color="#93ABBF" stop-opacity="0.85"></stop>
+      <stop offset="1" stop-color="#86A0B5" stop-opacity="0.85"></stop>
+    </linearGradient>
+
+    <!-- Grainy clay -->
+    <linearGradient id="m-cl-top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E4DAFF"></stop>
+      <stop offset="1" stop-color="#A996F2"></stop>
+    </linearGradient>
+
+    <!-- Both sides of a rounded slab in one band: the lit left side, then the right side in the material's own tone. -->
+    <linearGradient id="m-cl-side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#9E8BE6"></stop>
+      <stop offset="0.45" stop-color="#AE9CF0"></stop>
+      <stop offset="0.55" stop-color="#8471D2"></stop>
+      <stop offset="1" stop-color="#7461C2"></stop>
+    </linearGradient>
+
+    <!-- Orange sphere in the hero -->
+    <radialGradient id="m-sph" cx="0.35" cy="0.3" r="0.75">
+      <stop offset="0" stop-color="#FFC795"></stop>
+      <stop offset="0.45" stop-color="#FF6A00"></stop>
+      <stop offset="1" stop-color="#8A2F00"></stop>
+    </radialGradient>
+
+    <!-- Ivory ceramic -->
+    <linearGradient id="m-ce-top" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFEFA"></stop>
+      <stop offset="0.45" stop-color="#F3EAD8"></stop>
+      <stop offset="1" stop-color="#E3D5B8"></stop>
+    </linearGradient>
+
+    <!-- Both sides of a rounded slab in one band: the lit left side, then the right side in the material's own tone. -->
+    <linearGradient id="m-ce-side" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#DCCDAE"></stop>
+      <stop offset="0.45" stop-color="#E6D9BE"></stop>
+      <stop offset="0.55" stop-color="#CBB993"></stop>
+      <stop offset="1" stop-color="#BBA882"></stop>
+    </linearGradient>
+
+    <!-- Light on the slabs' rounded edges: bright where the rim faces the light, fading toward the front. -->
+    <linearGradient id="m-rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.95"></stop>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0.55"></stop>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0.85"></stop>
+    </linearGradient>
+    <!-- A soft sheen across the top of matte materials. -->
+    <linearGradient id="m-sheen" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.45"></stop>
+      <stop offset="0.55" stop-color="#FFFFFF" stop-opacity="0"></stop>
+    </linearGradient>
+
+    <!-- Soft blur for shadows cast by a slab onto the one below -->
+    <filter id="m-blur" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="10"></feGaussianBlur>
+    </filter>
+
+    <!-- Film grain, clipped to whatever shape uses it -->
+    <filter id="m-grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="3" stitchTiles="stitch"></feTurbulence>
+      <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.9 -0.38"></feColorMatrix>
+      <feComposite in2="SourceGraphic" operator="in"></feComposite>
+    </filter>
+  </defs>
+</svg>

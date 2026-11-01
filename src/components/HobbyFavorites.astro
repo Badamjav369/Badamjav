@@ -1,0 +1,640 @@
+---
+/**
+ * One hobby's favourites. Music is a player with a spinning record and a YouTube link per track;
+ * every other kind is the same list beside a "screen" showing the chosen item's picture
+ * (poster, game icon, book cover or photo). More items only add rows; the list scrolls when long.
+ * Pictures come from public/hobbies/.
+ */
+import type { Hobby } from '../i18n';
+
+interface Props {
+  hobby: Hobby;
+}
+
+const { hobby } = Astro.props;
+const { kind, items } = hobby;
+
+---
+
+{
+  kind === 'music' && (
+    <div class="player" data-player>
+      <div class="deck" aria-hidden="true">
+        <div class="record">
+          <span class="groove g1" />
+          <span class="groove g2" />
+          <span class="groove g3" />
+          <span class="label" />
+        </div>
+        <div class="arm" />
+      </div>
+      <ol class="tracks">
+        {items.map((it, i) => (
+          <li class="track-row">
+            <button class:list={['track', { 'is-playing': i === 0 }]} type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-track>
+              <span class="track-n">
+                <span class="n">{String(i + 1).padStart(2, '0')}</span>
+                <span class="eq" aria-hidden="true">
+                  <i />
+                  <i />
+                  <i />
+                  <i />
+                </span>
+              </span>
+              <span class="track-text">
+                <span class="track-title">{it.title}</span>
+                {it.meta && <span class="track-meta">{it.meta}</span>}
+              </span>
+            </button>
+            {it.link && (
+              <a class="yt" href={it.link} target="_blank" rel="noopener noreferrer" aria-label={`${it.title}: YouTube`} title="YouTube">
+                <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
+              </a>
+            )}
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+}
+
+{
+  kind !== 'music' && (
+    <div class={`watch watch--${kind}`} data-watch>
+      <ol class="shows">
+        {items.map((it, i) => (
+          <li>
+            <button class:list={['show', { 'is-on': i === 0 }]} type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-show={i}>
+              <span class="show-n">{String(i + 1).padStart(2, '0')}</span>
+              {it.image ? (
+                <img class="show-thumb" src={it.image} alt="" loading="lazy" />
+              ) : (
+                <span class="show-thumb show-thumb--blank" aria-hidden="true" />
+              )}
+              <span class="track-text">
+                <span class="track-title">{it.title}</span>
+                {it.meta && <span class="track-meta">{it.meta}</span>}
+              </span>
+              <span class="show-arrow" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ol>
+      <div class="screen" aria-hidden="true">
+        {items.map((it, i) => (
+          <figure class:list={['screen-item', { 'is-on': i === 0 }]} data-screen={i}>
+            {it.image && <img class="screen-glow" src={it.image} alt="" loading="lazy" />}
+            {it.image ? (
+              <img class="screen-poster" src={it.image} alt="" loading="lazy" />
+            ) : (
+              <span class="screen-poster screen-poster--blank">{it.title}</span>
+            )}
+            <figcaption>
+              <span class="screen-tag">#{i + 1}</span>
+              {it.title}
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+<style>
+  /* ================= Music ================= */
+  .player {
+    display: grid;
+    gap: 28px;
+    align-items: center;
+    padding: clamp(20px, 3vw, 36px);
+    border-radius: 32px;
+    background: linear-gradient(150deg, #1e1e22, #0f0f11);
+    color: #f3f3f3;
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.55);
+  }
+
+  @media (min-width: 820px) {
+    .player {
+      grid-template-columns: 280px 1fr;
+      gap: 48px;
+    }
+  }
+
+  :global(html[data-theme='dark']) .player {
+    background: linear-gradient(150deg, #24242a, #16161a);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  }
+
+  .deck {
+    position: relative;
+    width: min(100%, 260px);
+    aspect-ratio: 1;
+    margin-inline: auto;
+  }
+
+  .record {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 30% 25%, rgb(255 255 255 / 0.12), transparent 40%),
+      repeating-radial-gradient(circle, #141414 0 2px, #1c1c1c 2px 4px);
+    box-shadow: 0 20px 40px -16px rgb(0 0 0 / 0.8), inset 0 0 0 2px #2a2a2a;
+    animation: spin 6s linear infinite;
+  }
+
+  .groove {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 0.06);
+  }
+
+  .g1 {
+    inset: 12%;
+  }
+
+  .g2 {
+    inset: 22%;
+  }
+
+  .g3 {
+    inset: 30%;
+  }
+
+  .label {
+    position: absolute;
+    inset: 36%;
+    border-radius: 50%;
+    background: radial-gradient(circle, #111 0 6%, transparent 7%), linear-gradient(140deg, #ffb070, #ff5a00);
+  }
+
+  .arm {
+    position: absolute;
+    top: -4%;
+    right: -2%;
+    width: 8px;
+    height: 58%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #8a9097, #f4f5f7, #8a9097);
+    transform-origin: 50% 6%;
+    transform: rotate(24deg);
+    box-shadow: 0 6px 12px rgb(0 0 0 / 0.4);
+  }
+
+  .arm::after {
+    content: '';
+    position: absolute;
+    bottom: -6px;
+    left: -6px;
+    width: 20px;
+    height: 16px;
+    border-radius: 4px;
+    background: #2b2b2b;
+  }
+
+  .tracks {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .track {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    min-height: 60px;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 16px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.25s ease;
+  }
+
+  .track:hover {
+    background: rgb(255 255 255 / 0.05);
+  }
+
+  .track.is-playing {
+    background: rgb(255 106 0 / 0.14);
+  }
+
+  .track-n {
+    position: relative;
+    flex: 0 0 26px;
+    height: 20px;
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 700;
+    color: #8a8a90;
+  }
+
+  .eq {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: flex-end;
+    gap: 3px;
+  }
+
+  .eq i {
+    width: 4px;
+    height: 40%;
+    border-radius: 2px;
+    background: #ff6a00;
+    animation: eq 0.9s ease-in-out infinite alternate;
+  }
+
+  .eq i:nth-child(2) {
+    animation-delay: -0.3s;
+  }
+
+  .eq i:nth-child(3) {
+    animation-delay: -0.6s;
+  }
+
+  .eq i:nth-child(4) {
+    animation-delay: -0.15s;
+  }
+
+  .track.is-playing .n {
+    display: none;
+  }
+
+  .track.is-playing .eq {
+    display: flex;
+  }
+
+  .track-text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .track-title {
+    font-weight: 600;
+    font-size: 16px;
+  }
+
+  .track.is-playing .track-title {
+    color: #ff8a3d;
+  }
+
+  .track-meta {
+    font-size: 13px;
+    color: #9a9aa0;
+  }
+
+  @keyframes spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  @keyframes eq {
+    from {
+      height: 20%;
+    }
+    to {
+      height: 100%;
+    }
+  }
+
+  /* ================= Anime =================
+     Same family as the music player: a list on the left, the chosen show's poster on its own "screen".
+     More shows only add rows; the list scrolls once it gets long. */
+  .watch {
+    display: grid;
+    gap: 28px;
+    align-items: center;
+    padding: clamp(20px, 3vw, 36px);
+    border-radius: 32px;
+    background: linear-gradient(150deg, #1e1e22, #0f0f11);
+    color: #f3f3f3;
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / 0.55);
+  }
+
+  @media (min-width: 820px) {
+    .watch {
+      grid-template-columns: 1fr 240px;
+      gap: 48px;
+    }
+  }
+
+  :global(html[data-theme='dark']) .watch {
+    background: linear-gradient(150deg, #24242a, #16161a);
+    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.06);
+  }
+
+  .shows {
+    max-height: 420px;
+    margin: 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+    scrollbar-width: thin;
+  }
+
+  .show {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 16px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.25s ease;
+  }
+
+  .show:hover {
+    background: rgb(255 255 255 / 0.05);
+  }
+
+  .show.is-on {
+    background: rgb(255 106 0 / 0.14);
+  }
+
+  .show.is-on .track-title {
+    color: #ff8a3d;
+  }
+
+  .show-n {
+    flex: 0 0 22px;
+    font-family: var(--font-display);
+    font-size: 12px;
+    font-weight: 700;
+    color: #8a8a90;
+  }
+
+  .show-thumb {
+    flex: 0 0 auto;
+    width: 40px;
+    height: 56px;
+    border-radius: 8px;
+    object-fit: cover;
+    box-shadow: 0 8px 16px -8px rgb(0 0 0 / 0.8);
+    transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.5);
+  }
+
+  .show-thumb--blank {
+    background: #2a2a30;
+  }
+
+  .show:hover .show-thumb,
+  .show.is-on .show-thumb {
+    transform: rotate(-4deg) scale(1.06);
+  }
+
+  .show-arrow {
+    margin-left: auto;
+    color: #ff8a3d;
+    opacity: 0;
+    transform: translateX(-6px);
+    transition:
+      opacity 0.25s ease,
+      transform 0.3s ease;
+  }
+
+  .show.is-on .show-arrow {
+    opacity: 1;
+    transform: none;
+  }
+
+  .screen {
+    position: relative;
+    width: min(100%, 240px);
+    aspect-ratio: 2 / 3;
+    margin-inline: auto;
+  }
+
+  @media (max-width: 819px) {
+    .screen {
+      grid-row: 1;
+      width: 170px;
+    }
+  }
+
+  .screen-item {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    transform: translateY(14px) rotate(3deg) scale(0.96);
+    transition:
+      opacity 0.4s ease,
+      transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  }
+
+  .screen-item.is-on {
+    opacity: 1;
+    transform: rotate(-2deg);
+  }
+
+  .screen-glow {
+    position: absolute;
+    inset: 8%;
+    width: 84%;
+    height: 84%;
+    object-fit: cover;
+    filter: blur(28px) saturate(1.6);
+    opacity: 0.6;
+  }
+
+  .screen-poster {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 18px;
+    object-fit: cover;
+    box-shadow:
+      0 30px 50px -24px rgb(0 0 0 / 0.9),
+      inset 0 0 0 1px rgb(255 255 255 / 0.1);
+  }
+
+  .screen-item figcaption {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    background: rgb(15 15 17 / 0.72);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    font-family: var(--font-display);
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  /* On phones the picture is small; the name is right below in the list, so the caption steps aside
+     and the list shows in full. */
+  @media (max-width: 819px) {
+    .screen-item figcaption {
+      display: none;
+    }
+
+    .shows {
+      max-height: none;
+    }
+  }
+
+  .screen-tag {
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: #ff6a00;
+    font-size: 11px;
+  }
+
+  /* The screen takes each kind's own shape: posters and covers stand tall,
+     game icons are square, the mountain photo is wide. */
+  .watch--games .screen {
+    aspect-ratio: 1;
+  }
+
+  .watch--games .screen-poster {
+    border-radius: 26%;
+  }
+
+  .watch--games .show-thumb {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+  }
+
+  .watch--reading .screen-poster {
+    border-radius: 4px 12px 12px 4px;
+    box-shadow:
+      inset 6px 0 8px -4px rgb(0 0 0 / 0.5),
+      0 30px 50px -24px rgb(0 0 0 / 0.9);
+  }
+
+  .watch--reading .show-thumb {
+    border-radius: 2px 6px 6px 2px;
+  }
+
+  @media (min-width: 820px) {
+    .watch--hiking {
+      grid-template-columns: 1fr 380px;
+    }
+  }
+
+  .watch--hiking .screen {
+    width: min(100%, 380px);
+    aspect-ratio: 4 / 3;
+  }
+
+  .watch--hiking .show-thumb {
+    width: 64px;
+    height: 48px;
+  }
+
+  .watch--hiking .screen-item.is-on {
+    transform: none;
+  }
+
+  .screen-poster--blank {
+    display: grid;
+    place-items: center;
+    padding: 16px;
+    background: #2a2a30;
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-align: center;
+  }
+
+  /* Music: the YouTube button beside each track. */
+  .track-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .track-row .track {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .yt {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.06);
+    color: #d6d6da;
+    text-decoration: none;
+    transition:
+      background-color 0.2s ease,
+      color 0.2s ease,
+      transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.5);
+  }
+
+  .yt:hover,
+  .yt:focus-visible {
+    background: #ff0033;
+    color: #fff;
+    transform: scale(1.08);
+  }
+
+  .track-row:has(.is-playing) .yt {
+    background: rgb(255 106 0 / 0.2);
+    color: #ff8a3d;
+  }
+
+  .track-row:has(.is-playing) .yt:hover {
+    background: #ff0033;
+    color: #fff;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .record,
+    .eq i {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  // Anime: picking a show puts its poster on the screen.
+  for (const watch of document.querySelectorAll<HTMLElement>('[data-watch]')) {
+    const shows = Array.from(watch.querySelectorAll<HTMLButtonElement>('[data-show]'));
+    const screens = Array.from(watch.querySelectorAll<HTMLElement>('[data-screen]'));
+    for (const show of shows) {
+      show.addEventListener('click', () => {
+        for (const o of shows) {
+          o.classList.toggle('is-on', o === show);
+          o.setAttribute('aria-pressed', String(o === show));
+        }
+        for (const sc of screens) sc.classList.toggle('is-on', sc.dataset.screen === show.dataset.show);
+      });
+    }
+  }
+
+  // Music: picking a track makes it the one "playing" (no sound, just the look).
+  for (const player of document.querySelectorAll<HTMLElement>('[data-player]')) {
+    const tracks = Array.from(player.querySelectorAll<HTMLButtonElement>('[data-track]'));
+    for (const tr of tracks) {
+      tr.addEventListener('click', () => {
+        for (const o of tracks) {
+          o.classList.toggle('is-playing', o === tr);
+          o.setAttribute('aria-pressed', String(o === tr));
+        }
+      });
+    }
+  }
+</script>

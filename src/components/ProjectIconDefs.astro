@@ -1,0 +1,46 @@
+---
+/** Paint shared by every <ProjectIcon />. Include once on a page that shows project icons. */
+---
+
+<svg class="pi-defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="w-black" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3A3A3A"></stop>
+      <stop offset="1" stop-color="#0B0B0B"></stop>
+    </linearGradient>
+    <linearGradient id="w-chrome" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#8A9097"></stop>
+      <stop offset="0.3" stop-color="#FFFFFF"></stop>
+      <stop offset="0.55" stop-color="#C3C8CE"></stop>
+      <stop offset="0.75" stop-color="#F4F5F7"></stop>
+      <stop offset="1" stop-color="#6B7076"></stop>
+    </linearGradient>
+    <linearGradient id="w-chrome-v" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"></stop>
+      <stop offset="0.35" stop-color="#C3C8CE"></stop>
+      <stop offset="0.6" stop-color="#F4F5F7"></stop>
+      <stop offset="1" stop-color="#7C8288"></stop>
+    </linearGradient>
+    <linearGradient id="w-indigo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#312E81"></stop>
+      <stop offset="0.55" stop-color="#4F46E5"></stop>
+      <stop offset="1" stop-color="#7C6CF2"></stop>
+    </linearGradient>
+    <linearGradient id="w-gloss" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.5"></stop>
+      <stop offset="0.5" stop-color="#FFFFFF" stop-opacity="0"></stop>
+    </linearGradient>
+    <filter id="w-soft" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="5"></feGaussianBlur>
+    </filter>
+  </defs>
+</svg>
+
+<style>
+  .pi-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+  }
+</style>

@@ -1,0 +1,373 @@
+---
+/**
+ * A drawn icon of a project's app, in a 200 × 200 box: the app's own front page on a laptop or phone,
+ * or (for a plan) what it will be. It moves while its slab is pulled out of the stack.
+ * Its paint lives in <ProjectIconDefs />, which the page includes once.
+ */
+interface Props {
+  icon: 'internship' | 'chat' | 'capsule';
+}
+
+const { icon } = Astro.props;
+
+// Binary digits on the encrypted chat's screen: [x, y, digit].
+const bits: [number, number, string][] = [
+  [72, 36, '1'], [72, 44, '0'], [72, 52, '1'], [128, 40, '0'], [128, 48, '1'], [77, 150, '0'],
+  [77, 158, '1'], [123, 146, '1'], [123, 154, '0'], [123, 162, '0'], [118, 34, '1'],
+];
+---
+
+<g class={`pi pi--${icon}`}>
+{icon === 'internship' && (
+    <>
+      <ellipse cx="100" cy="178" rx="86" ry="7" fill="#000" opacity="0.28" filter="url(#w-soft)" />
+      {/* Laptop lid with the system's sign-in page on its screen */}
+      <rect x="20" y="30" width="160" height="112" rx="11" fill="url(#w-black)" />
+      <rect x="22.5" y="32.5" width="155" height="107" rx="9" fill="none" stroke="#fff" stroke-opacity="0.16" />
+      <rect x="29" y="39" width="142" height="94" rx="4" fill="#F4F4FB" />
+      {/* Left: indigo panel, logo, headline and the seven stages */}
+      <path d="M29 43 a4 4 0 0 1 4 -4 H98 V133 H33 a4 4 0 0 1 -4 -4 Z" fill="url(#w-indigo)" />
+      <rect x="35" y="45" width="10" height="10" rx="2.5" fill="#fff" />
+      <path d="M37.5 52.5 H40 V50 H42.5 V47.5" fill="none" stroke="#4F46E5" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+      <rect x="35" y="66" width="46" height="5" rx="2.5" fill="#fff" />
+      <rect x="35" y="74" width="34" height="5" rx="2.5" fill="#fff" />
+      <g class="steps">
+        {[0, 1, 2, 3, 4].map((k) => (
+          <g>
+            <circle class={`step step-${k}`} cx="39" cy={89 + k * 9} r="2.8" fill={k === 4 ? '#FBBF24' : 'rgba(255,255,255,0.45)'} />
+            <rect x="45" y={87.5 + k * 9} width={28 - (k % 2) * 6} height="3" rx="1.5" fill="#fff" opacity="0.4" />
+          </g>
+        ))}
+      </g>
+      {/* Right: the sign-in card */}
+      <rect x="106" y="50" width="56" height="72" rx="6" fill="#fff" />
+      <rect x="106" y="50" width="56" height="72" rx="6" fill="none" stroke="#E4E4F2" />
+      <rect x="112" y="58" width="34" height="5" rx="2.5" fill="#1E1B4B" />
+      <rect x="112" y="72" width="44" height="9" rx="2.5" fill="#fff" stroke="#D6D6E8" />
+      <rect x="112" y="86" width="44" height="9" rx="2.5" fill="#fff" stroke="#D6D6E8" />
+      <rect class="signin" x="112" y="102" width="44" height="10" rx="3" fill="#4F46E5" />
+      <path d="M29 39 L80 39 L50 133 L29 133 Z" fill="#fff" opacity="0.06" />
+      <path class="cursor" d="M140 116 L140 132 L144 128 L147 135 L150 134 L147 127 L152 127 Z" fill="#111" stroke="#fff" stroke-width="1.4" stroke-linejoin="round" />
+      {/* Base */}
+      <path d="M8 146 H192 L184 160 Q182 163 178 163 H22 Q18 163 16 160 Z" fill="url(#w-chrome)" />
+      <rect x="6" y="140" width="188" height="8" rx="4" fill="url(#w-chrome-v)" />
+      <rect x="84" y="140" width="32" height="4" rx="2" fill="#8A9097" />
+    </>
+  )}
+
+  {icon === 'chat' && (
+    <>
+      <ellipse cx="100" cy="182" rx="56" ry="7" fill="#000" opacity="0.28" filter="url(#w-soft)" />
+      {/* A padlock and a sealed message beside the phone */}
+      <g class="lock">
+        <path class="shackle" d="M30 98 V88 a11 11 0 0 1 22 0 V98" fill="none" stroke="url(#w-chrome)" stroke-width="5" stroke-linecap="round" />
+        <rect x="24" y="96" width="34" height="28" rx="7" fill="url(#w-black)" />
+        <circle cx="41" cy="107" r="3.4" fill="#8FD9B6" />
+        <rect x="39.6" y="108" width="2.8" height="8" rx="1.4" fill="#8FD9B6" />
+      </g>
+      <g class="msg">
+        <path d="M140 46 h34 a10 10 0 0 1 10 10 v12 a10 10 0 0 1 -10 10 h-22 l-9 7 v-7 h-3 a10 10 0 0 1 -10 -10 v-12 a10 10 0 0 1 10 -10 z" fill="#173229" stroke="#8FD9B6" stroke-width="2.4" stroke-linejoin="round" />
+        <circle class="dot dot-1" cx="148" cy="62" r="3" fill="#8FD9B6" />
+        <circle class="dot dot-2" cx="157" cy="62" r="3" fill="#8FD9B6" />
+        <circle class="dot dot-3" cx="166" cy="62" r="3" fill="#8FD9B6" />
+      </g>
+      {/* The phone, showing the app's unlock screen */}
+      <g transform="rotate(-6 100 100)">
+        <rect x="62" y="16" width="78" height="164" rx="15" fill="url(#w-black)" />
+        <rect x="64.5" y="18.5" width="73" height="159" rx="12.5" fill="none" stroke="#fff" stroke-opacity="0.16" />
+        <rect x="68" y="22" width="66" height="152" rx="10" fill="#0D1012" />
+        <g class="rain" fill="#8FD9B6" font-family="ui-monospace, Consolas, monospace" font-size="6.5">
+          {bits.map(([x, y, d], k) => (
+            <text x={x} y={y} opacity={0.18 + (k % 4) * 0.12}>
+              {d}
+            </text>
+          ))}
+        </g>
+        <rect x="84" y="28" width="34" height="3" rx="1.5" fill="#DDE5E1" opacity="0.7" />
+        <circle class="ring" cx="101" cy="66" r="19" fill="none" stroke="#34434A" stroke-width="1.4" stroke-dasharray="1.5 4" stroke-linecap="round" />
+        <rect x="89" y="54" width="24" height="24" rx="7" fill="#161C1F" stroke="#2A3539" />
+        <g transform="translate(91 56) scale(0.42)">
+          <path d="M17 6h14c6.6 0 11 4.4 11 11v7c0 6.6-4.4 11-11 11H20.5l-7.7 6.4c-1 .8-2.3.1-2.3-1.1V34.3C7.8 32.5 6 29 6 24v-7C6 10.4 10.4 6 17 6z" fill="#173229" stroke="#8FD9B6" stroke-width="2.6" stroke-linejoin="round" />
+          <circle cx="24" cy="18.2" r="4.3" fill="#8FD9B6" />
+          <path d="M22.1 21.2h3.8l1.3 7.6c.1.6-.3 1.2-1 1.2h-4.4c-.7 0-1.1-.6-1-1.2z" fill="#8FD9B6" />
+        </g>
+        <rect x="80" y="92" width="42" height="4" rx="2" fill="#DDE5E1" />
+        <rect x="74" y="104" width="54" height="11" rx="4" fill="#111518" stroke="#2A3539" />
+        <rect x="74" y="120" width="54" height="11" rx="4" fill="#111518" stroke="#2A3539" />
+        <rect x="78" y="124.5" width="26" height="2" rx="1" fill="#8FD9B6" opacity="0.6" />
+        <rect class="go" x="74" y="138" width="54" height="12" rx="4" fill="#8FD9B6" />
+        <path d="M68 22 L104 22 L80 174 L68 174 Z" fill="#fff" opacity="0.05" />
+      </g>
+    </>
+  )}
+
+  {icon === 'capsule' && (
+    <>
+      <ellipse cx="100" cy="178" rx="80" ry="8" fill="#000" opacity="0.3" filter="url(#w-soft)" />
+      <g transform="translate(100 118) scale(1.16) translate(-100 -118)">
+      {/* Memories waiting inside: a photo, a letter, a voice note, a video */}
+      <g class="memories">
+        <g class="mem mem-photo">
+          <rect x="56" y="62" width="30" height="34" rx="2" fill="#fff" transform="rotate(-12 71 79)" />
+          <rect x="59" y="65" width="24" height="20" fill="#FFB070" transform="rotate(-12 71 79)" />
+          <circle cx="74" cy="72" r="3.5" fill="#FFF1DD" transform="rotate(-12 71 79)" />
+          <path d="M59 85 L67 76 L73 81 L78 76 L83 85 Z" fill="#B34000" transform="rotate(-12 71 79)" />
+        </g>
+        <g class="mem mem-letter">
+          <rect x="90" y="54" width="34" height="23" rx="2.5" fill="#fff" transform="rotate(8 107 65)" />
+          <path d="M90 54 L107 68 L124 54" fill="none" stroke="#C9C9C9" stroke-width="2" transform="rotate(8 107 65)" />
+          <circle cx="107" cy="69" r="3.2" fill="#FF6A00" transform="rotate(8 107 65)" />
+        </g>
+        <g class="mem mem-voice">
+          <rect x="130" y="66" width="26" height="22" rx="11" fill="url(#w-black)" />
+          <g stroke="#FF8A3D" stroke-width="2.4" stroke-linecap="round">
+            <path d="M137 74 V80" /><path d="M141 71 V83" /><path d="M145 73 V81" /><path d="M149 75 V79" />
+          </g>
+        </g>
+      </g>
+      {/* The capsule: chrome body, black cap with a little clock */}
+      <g transform="rotate(-14 100 120)">
+        <path d="M52 98 H102 V142 H52 A22 22 0 0 1 52 98 Z" fill="url(#w-chrome-v)" />
+        <path d="M40 104 Q46 101 56 101 H100" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.8" />
+        <g class="cap">
+          <path d="M102 98 H150 A22 22 0 0 1 150 142 H102 Z" fill="url(#w-black)" />
+          <path d="M104 101 H148" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity="0.25" />
+          <circle cx="140" cy="120" r="12" fill="#151515" stroke="url(#w-chrome)" stroke-width="2.4" />
+          <path class="hand" d="M140 120 V112" stroke="#FF6A00" stroke-width="2.2" stroke-linecap="round" />
+          <path d="M140 120 L146 123" stroke="#fff" stroke-width="2" stroke-linecap="round" />
+          <circle cx="140" cy="120" r="1.6" fill="#fff" />
+        </g>
+        <rect x="98" y="95" width="8" height="50" rx="2.5" fill="url(#w-chrome)" />
+      </g>
+      {/* Date tag on a string */}
+      <g class="tag">
+        <path d="M66 149 Q63 154 66 158" fill="none" stroke="#111" stroke-width="1.6" />
+        <rect x="44" y="156" width="44" height="18" rx="4" fill="#fff" transform="rotate(-6 66 165)" />
+        <circle cx="51" cy="166" r="2" fill="#111" transform="rotate(-6 66 165)" />
+        <text class="tag-year" x="70" y="170" text-anchor="middle" transform="rotate(-6 66 165)">2036</text>
+      </g>
+      </g>
+    </>
+  )}
+</g>
+
+<style>
+  /* ---------- Icon motion: only the moving parts measure transforms from their own box ---------- */
+  .step,
+  .signin,
+  .cursor,
+  .shackle,
+  .msg,
+  .dot,
+  .ring,
+  .go,
+  .cap,
+  .mem,
+  .hand,
+  .tag {
+    transform-box: fill-box;
+  }
+
+  /* Internship: the stages light up one by one, the cursor goes to Sign in and presses it. */
+  .step {
+    transform-origin: center;
+    transition: fill 0.2s ease;
+  }
+
+  .cursor {
+    transition: transform 0.7s cubic-bezier(0.3, 0.9, 0.3, 1);
+  }
+
+  .signin {
+    transform-origin: center;
+  }
+
+  :global(.is-active) .pi--internship .step {
+    animation: pi-stage 1.6s ease-in-out infinite;
+  }
+
+  :global(.is-active) .pi--internship .step-1 {
+    animation-delay: 0.15s;
+  }
+
+  :global(.is-active) .pi--internship .step-2 {
+    animation-delay: 0.3s;
+  }
+
+  :global(.is-active) .pi--internship .step-3 {
+    animation-delay: 0.45s;
+  }
+
+  :global(.is-active) .pi--internship .step-4 {
+    animation-delay: 0.6s;
+  }
+
+  :global(.is-active) .pi--internship .cursor {
+    transform: translate(-6px, -18px);
+  }
+
+  :global(.is-active) .pi--internship .signin {
+    animation: pi-press 0.6s ease-out 0.6s infinite;
+  }
+
+  @keyframes pi-stage {
+    0%,
+    100% {
+      fill: rgb(255 255 255 / 0.45);
+      transform: scale(1);
+    }
+    30%,
+    60% {
+      fill: #fbbf24;
+      transform: scale(1.35);
+    }
+  }
+
+  @keyframes pi-press {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    25% {
+      transform: scale(0.9);
+    }
+  }
+
+  /* Chat: the ring turns, the lock opens, a sealed message pops up and types. */
+  .ring {
+    transform-origin: center;
+  }
+
+  .shackle {
+    transform-origin: 100% 100%;
+    transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.5);
+  }
+
+  .msg {
+    transform-origin: 0% 100%;
+    transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.5);
+  }
+
+  .go {
+    transform-origin: center;
+  }
+
+  :global(.is-active) .pi--chat .ring {
+    animation: pi-spin 6s linear infinite;
+  }
+
+  :global(.is-active) .pi--chat .shackle {
+    transform: translateY(-6px) rotate(-18deg);
+  }
+
+  :global(.is-active) .pi--chat .msg {
+    transform: translate(-4px, -6px) scale(1.08);
+  }
+
+  :global(.is-active) .pi--chat .dot {
+    animation: pi-type 1s ease-in-out infinite;
+  }
+
+  :global(.is-active) .pi--chat .dot-2 {
+    animation-delay: 0.15s;
+  }
+
+  :global(.is-active) .pi--chat .dot-3 {
+    animation-delay: 0.3s;
+  }
+
+  :global(.is-active) .pi--chat .rain {
+    animation: pi-rain 1.4s linear infinite;
+  }
+
+  @keyframes pi-spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  @keyframes pi-type {
+    0%,
+    100% {
+      opacity: 0.3;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes pi-rain {
+    from {
+      transform: translateY(-6px);
+      opacity: 0.4;
+    }
+    to {
+      transform: translateY(6px);
+      opacity: 1;
+    }
+  }
+
+  /* Capsule: the cap swings open and the memories float out; the clock and the tag move. */
+  .cap {
+    transform-origin: 0% 0%;
+    transition: transform 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  }
+
+  .mem {
+    transform-origin: center;
+    transform: translateY(26px) scale(0.7);
+    opacity: 0.85;
+    transition:
+      transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.4),
+      opacity 0.4s ease;
+  }
+
+  .hand {
+    transform-origin: 50% 100%;
+  }
+
+  .tag {
+    transform-origin: 50% 0%;
+  }
+
+  :global(.is-active) .pi--capsule .cap {
+    transform: rotate(-16deg);
+  }
+
+  :global(.is-active) .pi--capsule .mem {
+    transform: none;
+    opacity: 1;
+  }
+
+  :global(.is-active) .pi--capsule .mem-letter {
+    transition-delay: 0.08s;
+  }
+
+  :global(.is-active) .pi--capsule .mem-voice {
+    transition-delay: 0.16s;
+  }
+
+  :global(.is-active) .pi--capsule .hand {
+    animation: pi-spin 2s linear infinite;
+  }
+
+  :global(.is-active) .pi--capsule .tag {
+    animation: pi-sway 1.2s ease-in-out infinite alternate;
+  }
+
+  @keyframes pi-sway {
+    from {
+      transform: rotate(-6deg);
+    }
+    to {
+      transform: rotate(6deg);
+    }
+  }
+
+  .tag-year {
+    font-family: var(--font-display);
+    font-size: 10px;
+    font-weight: 800;
+    fill: #111;
+  }
+</style>

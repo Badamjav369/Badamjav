@@ -1,0 +1,307 @@
+---
+/**
+ * The language switch: two labels with a soft pill under the current one.
+ * - Pointing at the other language stretches the pill toward it, like it wants to go.
+ * - Clicking slides the pill over and opens the same page in that language; on arrival the pill
+ *   finishes its slide there, and the home page melts the name into the new alphabet.
+ * - Visitors whose browser prefers the other language get a one-time, quiet suggestion.
+ */
+import { getContent, localeLabels, localePath, locales, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  /** Locale-independent path of the current page. */
+  path: string;
+  /** Light text for dark backgrounds is not needed: the track is its own material. */
+  class?: string;
+}
+
+const { locale, path, class: className } = Astro.props;
+const t = getContent(locale);
+const other = locales.find((l) => l !== locale) ?? locale;
+const otherText = getContent(other);
+---
+
+<nav
+  class:list={['lang', className]}
+  aria-label={t.language.label}
+  data-lang-switch
+  data-current={locale}
+  data-name={t.hero.name}
+>
+  <span class="lang-pill" aria-hidden="true"></span>
+  {
+    locales.map((l) => (
+      <a
+        class:list={['lang-opt', l === locale && 'is-current']}
+        href={localePath(l, path)}
+        hreflang={l}
+        lang={l}
+        aria-current={l === locale ? 'true' : undefined}
+        data-lang-opt={l}
+      >
+        {localeLabels[l]}
+      </a>
+    ))
+  }
+  <a class="lang-hint" href={localePath(other, path)} hreflang={other} lang={other} data-lang-hint={other} hidden>
+    {otherText.language.suggest}
+  </a>
+</nav>
+
+<style>
+  .lang {
+    --opt: 42px;
+    --h: 36px;
+    --spring: cubic-bezier(0.5, 1.5, 0.4, 1);
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: repeat(2, var(--opt));
+    align-items: center;
+    height: var(--h);
+    isolation: isolate;
+  }
+
+  /* The pill: ink on glass, sitting under the current language. */
+  .lang-pill {
+    position: absolute;
+    z-index: 0;
+    top: 0;
+    left: 0;
+    width: var(--opt);
+    height: var(--h);
+    border-radius: 999px;
+    background: var(--ctl-ink);
+    box-shadow: 0 4px 12px -4px rgb(0 0 0 / 0.35);
+    transition:
+      left 0.55s var(--spring),
+      width 0.45s var(--spring);
+  }
+
+  .lang[data-current='mn'] .lang-pill {
+    left: var(--opt);
+  }
+
+  /* Pointing at the other language: the pill leans toward it and a soft shadow pill waits there. */
+  .lang[data-current='en'][data-lean] .lang-pill {
+    left: 3px;
+  }
+
+  .lang[data-current='mn'][data-lean] .lang-pill {
+    left: calc(var(--opt) - 3px);
+  }
+
+  .lang-opt::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--ctl-ink);
+    opacity: 0;
+    transform: scale(0.7);
+    transition:
+      opacity 0.25s ease,
+      transform 0.35s var(--spring);
+  }
+
+  .lang-opt:not(.is-current):hover::before,
+  .lang-opt:not(.is-current):focus-visible::before {
+    opacity: 0.1;
+    transform: none;
+  }
+
+  .lang.is-switching .lang-opt::before {
+    opacity: 0;
+  }
+
+  /* Switching: it travels all the way. */
+  .lang[data-current='en'].is-switching .lang-pill {
+    left: var(--opt);
+    width: var(--opt);
+  }
+
+  .lang[data-current='mn'].is-switching .lang-pill {
+    left: 0;
+    width: var(--opt);
+  }
+
+  /* Just arrived from the other language: start where the pill was, then finish the slide here. */
+  .lang.is-arriving .lang-pill {
+    transition: none;
+  }
+
+  .lang[data-current='en'].is-arriving .lang-pill {
+    left: var(--opt);
+  }
+
+  .lang[data-current='mn'].is-arriving .lang-pill {
+    left: 0;
+  }
+
+  .lang-opt {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    height: var(--h);
+    border-radius: 999px;
+    font-family: var(--font-display);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--ctl-muted);
+    text-decoration: none;
+    transition: color 0.35s ease;
+  }
+
+  .lang-opt:hover {
+    color: var(--ctl-ink);
+  }
+
+  .lang-opt.is-current,
+  .lang-opt.is-current:hover {
+    color: var(--color-paper);
+  }
+
+  /* While switching, the colours trade places with the pill. */
+  .lang.is-switching .lang-opt.is-current {
+    color: var(--ctl-muted);
+  }
+
+  .lang.is-switching .lang-opt:not(.is-current) {
+    color: var(--color-paper);
+  }
+
+  .lang.is-arriving .lang-opt.is-current {
+    color: var(--ctl-muted);
+    transition: none;
+  }
+
+  .lang-opt:focus-visible {
+    outline: 2px solid var(--color-orange);
+    outline-offset: 1px;
+  }
+
+  /* One-time suggestion bubble under the switch. */
+  .lang-hint {
+    position: absolute;
+    z-index: 5;
+    top: calc(100% + 14px);
+    right: -4px;
+    width: max-content;
+    max-width: 220px;
+    padding: 10px 14px;
+    border-radius: 14px;
+    background: var(--ctl-ink);
+    color: var(--color-paper);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.35;
+    text-decoration: none;
+    box-shadow: 0 14px 30px -12px rgb(0 0 0 / 0.5);
+    animation: hint-in 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4) both;
+  }
+
+  .lang-hint::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    right: 26px;
+    width: 12px;
+    height: 12px;
+    background: var(--ctl-ink);
+    rotate: 45deg;
+    border-radius: 2px;
+  }
+
+  .lang-hint[hidden] {
+    display: none;
+  }
+
+  @keyframes hint-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px) scale(0.96);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lang-pill,
+    .lang-opt {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  for (const sw of document.querySelectorAll<HTMLElement>('[data-lang-switch]')) {
+    const current = sw.dataset.current ?? 'en';
+    const options = Array.from(sw.querySelectorAll<HTMLAnchorElement>('[data-lang-opt]'));
+    const other = options.find((o) => o.dataset.langOpt !== current);
+    const hint = sw.querySelector<HTMLAnchorElement>('[data-lang-hint]');
+    if (!other) continue;
+
+    const lean = (on: boolean) => sw.toggleAttribute('data-lean', on);
+    other.addEventListener('pointerenter', () => lean(true));
+    other.addEventListener('pointerleave', () => lean(false));
+    other.addEventListener('focus', () => lean(true));
+    other.addEventListener('blur', () => lean(false));
+
+    const go = (e: MouseEvent, href: string) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+      try {
+        // Lets the next page melt the name from this alphabet into its own, and the pill finish its slide.
+        sessionStorage.setItem('lang-from-name', sw.dataset.name ?? '');
+        sessionStorage.setItem('lang-slide', '1');
+        localStorage.setItem('lang-chosen', '1');
+      } catch {
+        /* storage can be blocked; the switch still works */
+      }
+      sw.classList.add('is-switching');
+      window.setTimeout(() => (window.location.href = href), reduce ? 0 : 340);
+    };
+
+    // Arrived by switching: the pill starts on the old side and slides home.
+    let slide = false;
+    try {
+      slide = sessionStorage.getItem('lang-slide') === '1';
+      sessionStorage.removeItem('lang-slide');
+    } catch {
+      slide = false;
+    }
+    if (slide && !reduce) {
+      sw.classList.add('is-arriving');
+      requestAnimationFrame(() => requestAnimationFrame(() => window.setTimeout(() => sw.classList.remove('is-arriving'), 120)));
+    }
+
+    other.addEventListener('click', (e) => go(e, other.href));
+    if (hint) hint.addEventListener('click', (e) => go(e, hint.href));
+
+    // A quiet, one-time suggestion for visitors whose browser prefers the other language.
+    if (hint) {
+      let seen = false;
+      try {
+        seen = localStorage.getItem('lang-chosen') === '1' || sessionStorage.getItem('lang-hint-seen') === '1';
+      } catch {
+        seen = true;
+      }
+      const prefersOther = navigator.languages?.some((l) => l.toLowerCase().startsWith(hint.dataset.langHint ?? ''));
+      const prefersCurrent = navigator.languages?.[0]?.toLowerCase().startsWith(current);
+      if (!seen && prefersOther && !prefersCurrent) {
+        window.setTimeout(() => {
+          hint.hidden = false;
+          try {
+            sessionStorage.setItem('lang-hint-seen', '1');
+          } catch {
+            /* ignore */
+          }
+          window.setTimeout(() => (hint.hidden = true), 7000);
+        }, 1800);
+      }
+    }
+  }
+</script>

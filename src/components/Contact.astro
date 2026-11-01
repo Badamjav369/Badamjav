@@ -1,0 +1,106 @@
+---
+import Logo from './Logo.astro';
+import type { Content } from '../i18n';
+
+interface Props {
+  t: Content;
+}
+
+const { t } = Astro.props;
+const year = new Date().getFullYear();
+---
+
+<footer id="contact" class="contact">
+  <div class="wrap contact-inner">
+    <h2 class="contact-title">{t.contact.title}</h2>
+    <div class="contact-links">
+      <a class="btn btn--orange" href={`mailto:${t.contact.email}`}>{t.contact.email}</a>
+      {
+        t.contact.links.map((l) => (
+          <a class="btn btn--outline" href={l.href} target="_blank" rel="noopener noreferrer">
+            {l.label}
+          </a>
+        ))
+      }
+    </div>
+  </div>
+  <div class="wrap contact-meta">
+    <span class="sign"><Logo size={22} dark />© {year} {t.hero.name}</span>
+    <span>{t.contact.built}</span>
+  </div>
+</footer>
+
+<style>
+  .contact {
+    background: #000;
+    color: #fff;
+    border-top: 1px solid transparent;
+    padding-block: clamp(56px, 8vw, 88px) 32px;
+  }
+
+  .contact-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 32px;
+  }
+
+  .contact-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-size: clamp(4rem, 9vw, 7.5rem);
+    line-height: 1;
+    letter-spacing: -0.05em;
+    text-shadow:
+      0.025em 0.025em 0 #ff6a00,
+      0.05em 0.05em 0 #b34000,
+      0.075em 0.075em 0 #7a2b00;
+  }
+
+  .contact-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .contact-links .btn--outline {
+    border-color: rgb(255 255 255 / 0.5);
+  }
+
+  .contact-meta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: clamp(48px, 7vw, 80px);
+    font-size: 13px;
+    color: #9a9a9a;
+  }
+
+  /* At night the page is nearly black too, so a hairline marks where the footer starts. */
+  :global(html[data-theme='dark']) .contact {
+    border-top-color: #26262b;
+  }
+
+  .sign {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  @media (max-width: 600px) {
+    .contact-links {
+      width: 100%;
+    }
+
+    .contact-links .btn--orange {
+      flex: 1 1 100%;
+    }
+
+    .contact-links .btn--outline {
+      flex: 1 1 calc(50% - 6px);
+    }
+  }
+</style>

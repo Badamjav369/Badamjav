@@ -1,0 +1,386 @@
+---
+/**
+ * Light / dark switch: a little sky.
+ * By day a warm sun sits on a peach sky with two clouds. Switch it and the sun rolls across,
+ * turning into a moon with craters, the sky deepens to night and the stars come out one by one.
+ * The page itself cross-fades softly into the new colours. The choice is remembered;
+ * until one is made, the page follows the system setting.
+ */
+import { getContent, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getContent(locale);
+---
+
+<button class="theme" type="button" role="switch" aria-checked="false" aria-label={t.theme.label} data-theme-toggle>
+  <span class="sky" aria-hidden="true">
+    <span class="sky-night"></span>
+    <span class="star star-1"></span>
+    <span class="star star-2"></span>
+    <span class="star star-3"></span>
+    <span class="star star-4"></span>
+    <span class="cloud cloud-1"></span>
+    <span class="cloud cloud-2"></span>
+    <span class="orb">
+      <span class="crater crater-1"></span>
+      <span class="crater crater-2"></span>
+      <span class="crater crater-3"></span>
+    </span>
+  </span>
+</button>
+
+<style>
+  .theme {
+    --w: 60px;
+    --h: 36px;
+    --orb: 26px;
+    --pad: 5px;
+    --travel: calc(var(--w) - var(--orb) - 2 * var(--pad));
+    --spring: cubic-bezier(0.5, 1.6, 0.4, 1);
+    position: relative;
+    display: inline-grid;
+    flex-shrink: 0;
+    width: var(--w);
+    height: var(--h);
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    cursor: pointer;
+  }
+
+  .sky {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    background: linear-gradient(160deg, #fff1e3 0%, #ffd6b4 55%, #ffbf8e 100%);
+    box-shadow:
+      inset 0 1px 2px rgb(150 60 0 / 0.18),
+      inset 0 0 0 1px rgb(255 255 255 / 0.5);
+  }
+
+  .sky-night {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(160deg, #3a3f78 0%, #232651 50%, #141631 100%);
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+
+  /* ---- Sun / moon ---- */
+  .orb {
+    position: absolute;
+    top: calc((var(--h) - var(--orb)) / 2);
+    left: var(--pad);
+    width: var(--orb);
+    height: var(--orb);
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #ffe0b8 0%, #ff9a3d 45%, #ff6a00 100%);
+    box-shadow:
+      0 0 0 3px rgb(255 150 70 / 0.18),
+      0 2px 6px rgb(220 80 0 / 0.4);
+    transition:
+      transform 0.6s var(--spring),
+      background 0.5s ease,
+      box-shadow 0.5s ease;
+  }
+
+  .crater {
+    position: absolute;
+    border-radius: 50%;
+    background: #d9cfb8;
+    box-shadow: inset 1px 1px 0 rgb(0 0 0 / 0.08);
+    opacity: 0;
+    transform: scale(0.3);
+    transition:
+      opacity 0.3s ease,
+      transform 0.4s var(--spring);
+  }
+
+  .crater-1 {
+    width: 7px;
+    height: 7px;
+    top: 6px;
+    left: 12px;
+  }
+
+  .crater-2 {
+    width: 5px;
+    height: 5px;
+    top: 14px;
+    left: 6px;
+  }
+
+  .crater-3 {
+    width: 4px;
+    height: 4px;
+    top: 16px;
+    left: 15px;
+  }
+
+  /* ---- Clouds by day ---- */
+  .cloud {
+    position: absolute;
+    height: 7px;
+    border-radius: 999px;
+    background: #fff;
+    opacity: 0.95;
+    transition:
+      transform 0.55s var(--spring),
+      opacity 0.35s ease;
+  }
+
+  /* Two round puffs on a flat base make each cloud. */
+  .cloud::before,
+  .cloud::after {
+    content: '';
+    position: absolute;
+    bottom: 3px;
+    border-radius: 50%;
+    background: inherit;
+  }
+
+  .cloud::before {
+    left: 2px;
+    width: 7px;
+    height: 7px;
+  }
+
+  .cloud::after {
+    right: 2px;
+    width: 9px;
+    height: 9px;
+  }
+
+  .cloud-1 {
+    width: 17px;
+    right: 6px;
+    top: 13px;
+  }
+
+  .cloud-2 {
+    width: 11px;
+    height: 5px;
+    right: 17px;
+    top: 24px;
+    opacity: 0.75;
+  }
+
+  .cloud-2::before {
+    width: 5px;
+    height: 5px;
+    bottom: 2px;
+  }
+
+  .cloud-2::after {
+    width: 6px;
+    height: 6px;
+    bottom: 2px;
+  }
+
+  /* ---- Stars by night ---- */
+  .star {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: #fff;
+    opacity: 0;
+    transform: scale(0);
+    transition:
+      opacity 0.3s ease,
+      transform 0.4s var(--spring);
+  }
+
+  .star-1 {
+    left: 9px;
+    top: 9px;
+  }
+
+  .star-2 {
+    left: 18px;
+    top: 21px;
+    width: 2px;
+    height: 2px;
+  }
+
+  .star-3 {
+    left: 25px;
+    top: 8px;
+    width: 2px;
+    height: 2px;
+  }
+
+  .star-4 {
+    left: 12px;
+    top: 26px;
+    width: 2px;
+    height: 2px;
+  }
+
+  /* ---- Pointing at it: the sun leans toward the night side a little ---- */
+  .theme:hover .orb {
+    transform: translateX(3px);
+  }
+
+  .theme:active .orb {
+    transform: translateX(3px) scale(0.92);
+  }
+
+  /* ---- Night ---- */
+  :global(html[data-theme='dark']) .sky-night {
+    opacity: 1;
+  }
+
+  :global(html[data-theme='dark']) .orb {
+    transform: translateX(var(--travel)) rotate(-200deg);
+    background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f4efe0 55%, #e6dcc4 100%);
+    box-shadow:
+      0 0 0 4px rgb(255 255 255 / 0.08),
+      0 0 12px rgb(255 245 220 / 0.45);
+  }
+
+  :global(html[data-theme='dark']) .theme:hover .orb {
+    transform: translateX(calc(var(--travel) - 3px)) rotate(-200deg);
+  }
+
+  :global(html[data-theme='dark']) .theme:active .orb {
+    transform: translateX(calc(var(--travel) - 3px)) rotate(-200deg) scale(0.92);
+  }
+
+  :global(html[data-theme='dark']) .crater {
+    opacity: 1;
+    transform: none;
+    transition-delay: 0.15s;
+  }
+
+  :global(html[data-theme='dark']) .cloud {
+    opacity: 0;
+    transform: translateX(22px);
+  }
+
+  :global(html[data-theme='dark']) .star {
+    opacity: 1;
+    transform: none;
+    animation: twinkle 3s ease-in-out infinite;
+  }
+
+  :global(html[data-theme='dark']) .star-1 {
+    transition-delay: 0.15s;
+  }
+
+  :global(html[data-theme='dark']) .star-2 {
+    transition-delay: 0.25s;
+    animation-delay: 0.8s;
+  }
+
+  :global(html[data-theme='dark']) .star-3 {
+    transition-delay: 0.35s;
+    animation-delay: 1.6s;
+  }
+
+  :global(html[data-theme='dark']) .star-4 {
+    transition-delay: 0.45s;
+    animation-delay: 2.2s;
+  }
+
+  @keyframes twinkle {
+    50% {
+      opacity: 0.35;
+    }
+  }
+
+  /* While the page cross-fades into the new colours, the switch is left out of the fade
+     and plays its own animation live, so the sun and moon never show twice. */
+  .theme {
+    view-transition-name: theme-switch;
+  }
+
+  :global(html.theme-vt::view-transition-old(theme-switch)) {
+    display: none;
+  }
+
+  :global(html.theme-vt::view-transition-new(theme-switch)) {
+    animation: none;
+  }
+
+  .theme:focus-visible {
+    outline: 2px solid var(--color-orange);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .theme *,
+    :global(html[data-theme='dark']) .theme * {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+</style>
+
+<script>
+  const root = document.documentElement;
+  const buttons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]'));
+  const system = window.matchMedia('(prefers-color-scheme: dark)');
+
+  const stored = () => {
+    try {
+      const v = localStorage.getItem('theme');
+      return v === 'light' || v === 'dark' ? v : null;
+    } catch {
+      return null;
+    }
+  };
+
+  const current = () => (root.dataset.theme === 'dark' ? 'dark' : 'light');
+
+  const sync = () => {
+    for (const b of buttons) b.setAttribute('aria-checked', String(current() === 'dark'));
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', current() === 'dark' ? '#0f0f11' : '#ffffff');
+  };
+
+  const apply = (theme: 'light' | 'dark', remember: boolean) => {
+    root.dataset.theme = theme;
+    if (remember) {
+      try {
+        localStorage.setItem('theme', theme);
+      } catch {
+        /* private mode: the choice lasts for this page only */
+      }
+    }
+    sync();
+  };
+
+  sync();
+
+  // Follow the system until the visitor picks a side.
+  system.addEventListener('change', (e) => {
+    if (!stored()) apply(e.matches ? 'dark' : 'light', false);
+  });
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => {
+      const next = current() === 'dark' ? 'light' : 'dark';
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const doc = document as Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } };
+
+      // The switch animates first (the sun rolls over), then the page cross-fades into the new colours.
+      if (!doc.startViewTransition || reduce) {
+        apply(next, true);
+        return;
+      }
+      button.classList.add('is-turning');
+      root.classList.add('theme-vt');
+      const vt = doc.startViewTransition(() => apply(next, true));
+      vt.finished.finally(() => {
+        root.classList.remove('theme-vt');
+        button.classList.remove('is-turning');
+      });
+    });
+  }
+</script>

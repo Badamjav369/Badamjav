@@ -1,0 +1,82 @@
+---
+/**
+ * One isometric slab with softly rounded corners, drawn inside a parent <svg>.
+ * Its back corner sits at the top centre; the whole slab is `2 * 0.866 * size` wide.
+ * Anything passed inside <Slab>…</Slab> is laid flat on the top face, in face coordinates
+ * (a `size` × `size` square), like the number.
+ */
+import type { Material } from '../i18n';
+import { slabShape } from './slab-geometry';
+
+interface Props {
+  material: Material;
+  /** Edge length of the square top face, in SVG units. */
+  size?: number;
+  /** Thickness. */
+  depth?: number;
+  /** Optional number printed on the top face. */
+  label?: string;
+  /** Size of that number, as a share of the face. */
+  labelSize?: number;
+}
+
+const { material, size = 260, depth = 22, label, labelSize = 0.323 } = Astro.props;
+
+const hw = +(size * 0.866).toFixed(2);
+const shape = slabShape(size, depth);
+// Maps the square face onto the isometric top, so text and drawings lie flat on it.
+const iso = `matrix(0.866 0.5 -0.866 0.5 ${hw} 0)`;
+// Shading on the sides stays inside them.
+const clipId = `slab-sides-${Math.random().toString(36).slice(2, 9)}`;
+
+const paint = {
+  orange: { top: 'url(#m-or-top)', side: 'url(#m-or-side)', text: '#000', rim: 'rgba(255,255,255,0.75)', bevel: 0.38 },
+  glass: { top: 'url(#m-gl-top)', side: 'url(#m-gl-sides)', text: 'rgba(0,0,0,0.78)', rim: '#FFFFFF', bevel: 0.6 },
+  chrome: { top: 'url(#m-cr-top)', side: 'url(#m-cr-side)', text: '#1A1A1A', rim: '#FFFFFF', bevel: 0.55 },
+  ceramic: { top: 'url(#m-ce-top)', side: 'url(#m-ce-side)', text: '#000', rim: '#FFFFFF', bevel: 0.6 },
+  clay: { top: 'url(#m-cl-top)', side: 'url(#m-cl-side)', text: '#000', rim: 'rgba(255,255,255,0.55)', bevel: 0.4 },
+}[material];
+const sheen = material === 'ceramic' || material === 'clay' || material === 'glass';
+
+// Light on the sides, drawn as thin lines that follow the curve so it bends round the corners:
+// bright where the edge rounds over from the top, fading into the clean material colour. Nothing darkens.
+const ramp: { dy: number; alpha: number }[] = [];
+for (let k = 0; k < Math.ceil(depth * 0.55); k++) {
+  const t = (k + 0.5) / (depth * 0.55);
+  ramp.push({ dy: k + 0.5, alpha: +(paint.bevel * 0.75 * Math.pow(1 - t, 1.8)).toFixed(3) });
+}
+---
+
+<defs>
+  <clipPath id={clipId}>
+    <polygon points={shape.band}></polygon>
+  </clipPath>
+</defs>
+
+<!-- Sides: the material, then light on the rounded upper edge. -->
+<polygon points={shape.band} fill={paint.side}></polygon>
+<g clip-path={`url(#${clipId})`} fill="none" stroke-linejoin="round">
+  {ramp.filter((r) => r.alpha > 0.008).map((r) => <polyline points={shape.frontAt(r.dy)} stroke="#fff" stroke-opacity={r.alpha} stroke-width="1.15" />)}
+</g>
+
+<!-- Top face -->
+<polygon
+  points={shape.top}
+  fill={paint.top}
+  stroke={material === 'glass' ? 'rgba(80,100,120,0.45)' : 'url(#m-rim)'}
+  stroke-width={material === 'glass' ? '1' : '1.6'}></polygon>
+{sheen && <polygon points={shape.top} fill="url(#m-sheen)" />}
+{material === 'orange' && <polygon points={shape.top} fill="url(#m-gloss)" />}
+{material === 'clay' && <polygon points={shape.top} fill="#000" filter="url(#m-grain)" opacity="0.45" />}
+<g transform={iso}>
+  {
+    label && (
+      <text class="slab-num" x={size * 0.1} y={size * 0.908} font-size={size * labelSize} fill={paint.text}>
+        {label}
+      </text>
+    )
+  }
+  <slot />
+</g>
+<!-- The front edge where top meets sides catches the most light. -->
+<polyline points={shape.rim} fill="none" stroke={paint.rim} stroke-width="1.8" stroke-linejoin="round"></polyline>
