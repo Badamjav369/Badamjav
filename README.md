@@ -86,20 +86,23 @@ public/projects/<slug>/      ← Screenshot зургууд (үүсгээд хи�
   Харанхуй утгууд нь `html[data-theme="dark"]` дотор байна. Шинэ хэсэг хийхдээ өнгийг шууд бичихгүй,
   эдгээр нэрийг ашиглавал хоёр горимд автоматаар зохицно.
 
-## Cloudflare Pages дээр байршуулах
+## Cloudflare дээр байршуулах (terminal-аас)
 
-Сайтын хаяг: **https://badamjav.pages.dev**
+Сайт Cloudflare Workers дээр `badamjav` нэртэй байрладаг. Тохиргоо нь `wrangler.jsonc` файлд.
 
-1. GitHub руу push хийнэ (доорх командууд).
-2. https://dash.cloudflare.com → **Workers & Pages** → **Create application** → **Pages** → **Connect to Git**.
-3. `badamjav` репогоо сонгоод:
-   - Project name: **badamjav**
-   - Framework preset: **Astro**
-   - Build command: `npm run build`
-   - Build output directory: `dist`
-4. **Save and Deploy**. Node-ийн хувилбарыг `.node-version` (24) файлаас уншина.
+Анх ганц удаа Cloudflare-д нэвтэрнэ (browser нээгдэж зөвшөөрөл асууна):
 
-Дараа нь `git push` хийх бүрт Cloudflare өөрөө дахин build хийж шинэчилнэ.
+```powershell
+npx wrangler@4 login
+```
+
+Дараа нь өөрчлөлт хийх бүрд:
+
+```powershell
+npm run deploy
+```
+
+Энэ нь сайтыг build хийгээд (`dist/`) Cloudflare руу шууд илгээнэ. Кодоо GitHub-д хадгалахын тулд мөн:
 
 ```powershell
 git add .

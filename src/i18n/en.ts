@@ -325,10 +325,10 @@ const en = {
 
   contact: {
     title: 'Say hi',
-    email: 'you@example.com', // placeholder
+    email: 'badamjav070@gmail.com',
     links: [
-      { label: 'GitHub', href: 'https://github.com/' },
-      { label: 'LinkedIn', href: 'https://www.linkedin.com/' },
+      { label: 'GitHub', href: 'https://github.com/Badamjav369' },
+      { label: 'LinkedIn', href: 'https://www.linkedin.com/in/энхжаргал-бадамжав-7995b8405' },
     ],
     built: 'Built with Astro',
   },

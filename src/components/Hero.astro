@@ -42,12 +42,12 @@ const tools = ['Node.js', 'PostgreSQL', 'Fastify', 'WebSocket'];
   </div>
 
   <div class="wrap hero-bar">
-    <a href={localePath(locale, '/')} class="brand">
+    <a href={localePath(locale, '/')} class="brand" aria-label={t.hero.name}>
       <Logo size={40} intro />
       <span class="logo-word">{t.hero.name}</span>
     </a>
     <div class="hero-right">
-      <nav aria-label="Main" class="hero-nav">
+      <nav aria-label={t.nav.label} class="hero-nav">
         <ul>
           <li><a href="#work">{t.nav.work}</a></li>
           <li class="hide-md"><a href="#outside">{t.nav.outside}</a></li>

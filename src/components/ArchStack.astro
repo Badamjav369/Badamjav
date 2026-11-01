@@ -21,7 +21,29 @@ const GAP = 90;
 const TOP = 20;
 const LX = 2 * HW + 60; // where the labels start
 
-const rows = layers.map((l, i) => ({ ...l, i, top: TOP + i * GAP, vy: TOP + i * GAP + HH }));
+/**
+ * Phones draw the diagram small, so its type is drawn larger and a long detail no longer fits on
+ * one line. This splits it into two balanced lines, preferring a break after a comma or colon.
+ */
+function wrap(text: string, max = 19): string[] {
+  if (text.length <= max) return [text];
+  const breaks = (re: RegExp) => [...text.matchAll(re)].map((m) => m.index! + m[0].length);
+  const best = (cuts: number[]) =>
+    cuts
+      .map((c) => [text.slice(0, c).trim(), text.slice(c).trim()])
+      .sort((a, b) => Math.max(a[0].length, a[1].length) - Math.max(b[0].length, b[1].length))[0];
+  const soft = best(breaks(/[,:] /g));
+  if (soft && Math.max(soft[0].length, soft[1].length) <= max + 4) return soft;
+  return best(breaks(/ /g)) ?? [text];
+}
+
+const rows = layers.map((l, i) => ({
+  ...l,
+  i,
+  top: TOP + i * GAP,
+  vy: TOP + i * GAP + HH,
+  lines: wrap(l.detail),
+}));
 const drawOrder = [...rows].reverse();
 const last = rows[rows.length - 1];
 const height = TOP + (rows.length - 1) * GAP + 2 * HH + D + 24;
@@ -57,7 +79,12 @@ const dotTo = last.top + 2 * HH;
         <line class="arch-leader" x1={2 * HW} y1={r.vy} x2={2 * HW + 46} y2={r.vy} />
         <circle cx={2 * HW} cy={r.vy} r="5" fill="#000" />
         <text class="arch-name" x={LX} y={r.vy - 2}>{r.name}</text>
-        <text class="arch-detail" x={LX} y={r.vy + 24}>{r.detail}</text>
+        <text class="arch-detail arch-detail--wide" x={LX} y={r.vy + 24}>{r.detail}</text>
+        <text class="arch-detail arch-detail--narrow" x={LX} y={r.vy + 28} aria-hidden="true">
+          {r.lines.map((line, k) => (
+            <tspan x={LX} dy={k === 0 ? 0 : 26}>{line}</tspan>
+          ))}
+        </text>
       </g>
     ))
   }
@@ -96,15 +123,27 @@ const dotTo = last.top + 2 * HH;
     fill: var(--color-muted);
   }
 
-  /* The diagram shrinks on phones, so its type is drawn larger to stay readable. */
+  .arch-detail--narrow {
+    display: none;
+  }
+
+  /* The diagram shrinks on phones, so its type is drawn larger to stay readable and a long
+     detail wraps onto two lines instead of running past the edge. */
   @media (max-width: 600px) {
     .arch-name {
-      font-size: 30px;
+      font-size: 28px;
     }
 
     .arch-detail {
-      font-size: 25px;
-      transform: translateY(8px);
+      font-size: 23px;
+    }
+
+    .arch-detail--wide {
+      display: none;
+    }
+
+    .arch-detail--narrow {
+      display: inline;
     }
   }
 </style>

@@ -349,9 +349,13 @@ const nextHref = localePath(locale, `/work/${next.slug}/`);
     margin: 36px 0 0;
   }
 
+  /* Number on top, label under it. Packed to the top so every number sits on the same line
+     even when a label wraps onto two lines. */
   .facts div {
     display: flex;
     flex-direction: column-reverse;
+    justify-content: flex-end;
+    max-width: 16ch;
   }
 
   .facts dd {

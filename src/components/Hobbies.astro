@@ -236,7 +236,7 @@ const rays = Array.from({ length: 14 }, (_, i) => {
                   <path d="M80 56 L98 85 L88 81 L80 92 L71 81 L62 86 Z" fill="#fff" />
                   <path class="trail" d="M46 170 C60 152, 72 140, 66 126 S 84 102, 80 92" fill="none" stroke="#FF6A00" stroke-width="3" stroke-dasharray="5 6" stroke-linecap="round" />
                   <line x1="80" y1="57" x2="80" y2="28" stroke="#111" stroke-width="3" stroke-linecap="round" />
-                  <path class="flag" d="M81 28 L106 35 L81 43 Z" fill="#FF6A00" />
+                  <path class="flag" d="M80 28 L106 35 L80 43 Z" fill="#FF6A00" />
                   <rect x="4" y="169" width="192" height="5" rx="2.5" fill="#111" opacity="0.18" />
                 </>
               )}
@@ -457,7 +457,8 @@ const rays = Array.from({ length: 14 }, (_, i) => {
   .prog,
   .knob,
   .antenna,
-  .cover {
+  .cover,
+  .flag {
     transform-box: fill-box;
   }
 
@@ -692,7 +693,8 @@ const rays = Array.from({ length: 14 }, (_, i) => {
     }
   }
 
-  /* Hiking: the flag waves, the sun climbs, the trail walks. */
+  /* Hiking: the flag waves, the sun climbs, the trail walks.
+     The flag turns around its own left edge, so it stays on the pole. */
   .flag {
     transform-origin: 0% 50%;
   }
