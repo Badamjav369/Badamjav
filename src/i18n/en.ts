@@ -169,8 +169,8 @@ const en = {
       ],
       links: [
         { label: 'Open the system', href: 'https://sims.badamjav070.workers.dev/' },
-        { label: 'GitHub', href: 'https://github.com/Badamjav369/Student-Internship-Management-System' },
       ],
+      status: 'Source code is not public',
       theme: {
         bg: 'linear-gradient(150deg, #3a2fc4 0%, #5b4cf0 48%, #8a7cf6 100%)',
         ink: '#ffffff',

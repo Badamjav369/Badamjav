@@ -53,7 +53,8 @@ const projects: Record<string, ProjectText> = {
       'Тэнхимийн нэгтгэл ба статистик',
       'Харанхуй горим',
     ],
-    links: ['Системийг нээх', 'GitHub'],
+    links: ['Системийг нээх'],
+    status: 'Эх код нийтэд ил биш',
   },
   veyra: {
     tagline: 'Double Ratchet-аар шифрлэгддэг чат.',
