@@ -1,0 +1,120 @@
+---
+/**
+ * The link at the foot of a project page that moves on to the next project.
+ * A card with the next project's name and tagline, and a clear "View project" button, so it reads as
+ * going somewhere else. It wears the next project's own colours when it has them.
+ */
+import { localePath, type Content, type Locale } from '../i18n';
+
+interface Props {
+  locale: Locale;
+  t: Content;
+  next: Content['projects'][number];
+}
+
+const { locale, t, next } = Astro.props;
+const href = localePath(locale, `/work/${next.slug}/`);
+const th = next.theme;
+const style = th
+  ? `background:${th.bg};color:${th.ink};--nc-btn:${th.accent};--nc-on:${th.onAccent}`
+  : undefined;
+---
+
+<a class:list={['next-card', 'grain', !th && `mat-${next.material}`]} href={href} style={style}>
+  <span class="nc-text">
+    <span class="nc-kicker">{t.project.nextProject}</span>
+    <span class="nc-name">{next.title}</span>
+    <span class="nc-tag">{next.tagline}</span>
+  </span>
+  <span class="nc-btn">
+    {t.project.view}
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+  </span>
+</a>
+
+<style>
+  .next-card {
+    --nc-btn: #000;
+    --nc-on: #fff;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 28px;
+    padding: clamp(22px, 3vw, 34px) clamp(22px, 3vw, 38px);
+    border-radius: 26px;
+    color: #000;
+    text-decoration: none;
+    overflow: hidden;
+    transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+
+  .next-card:hover,
+  .next-card:focus-visible {
+    transform: translateY(-5px);
+  }
+
+  .nc-text {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .nc-kicker {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    opacity: 0.72;
+  }
+
+  .nc-name {
+    font-family: var(--font-display);
+    font-size: clamp(1.4rem, 2.8vw, 2.2rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .nc-tag {
+    font-size: 1rem;
+    opacity: 0.8;
+  }
+
+  .nc-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 15px 24px;
+    border-radius: 999px;
+    background: var(--nc-btn);
+    color: var(--nc-on);
+    font-weight: 700;
+    font-size: 1rem;
+    box-shadow: 0 14px 28px -14px rgb(0 0 0 / 0.55);
+    transition: box-shadow 0.3s ease;
+  }
+
+  .nc-btn svg {
+    transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+  }
+
+  .next-card:hover .nc-btn,
+  .next-card:focus-visible .nc-btn {
+    box-shadow: 0 18px 34px -12px rgb(0 0 0 / 0.65);
+  }
+
+  .next-card:hover .nc-btn svg,
+  .next-card:focus-visible .nc-btn svg {
+    transform: translateX(6px);
+  }
+
+  @media (max-width: 600px) {
+    .nc-btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>

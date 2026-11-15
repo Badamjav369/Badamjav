@@ -1,8 +1,7 @@
 ---
 /**
- * The logo mark: three stacked layers, glossy orange on chrome on black rubber.
+ * The logo mark: three stacked layers, glossy orange on glass on ceramic, like the layers on the home page.
  * Inside a link, pointing at it pulls the layers slightly apart (see .logo-mark in global.css).
- * `dark` swaps the black bottom layer for a light one, for black backgrounds.
  * `intro` drops the layers into place one by one when the page opens.
  */
 interface Props {
@@ -12,13 +11,12 @@ interface Props {
   class?: string;
 }
 
-const { size = 28, dark = false, intro = false, class: className } = Astro.props;
+const { size = 28, intro = false, class: className } = Astro.props;
 
-const base = dark ? ['#F2F2F2', '#CFCFCF', '#B5B5B5'] : ['#1A1A1A', '#111111', '#000000'];
 const layers = [
-  { y: 40, top: base[0], left: base[1], right: base[2], cls: 's-base' },
-  { y: 24, top: 'url(#m-cr-top)', left: '#9AA0A6', right: '#5C6167', cls: 's-mid' },
-  { y: 8, top: 'url(#m-or-top)', left: '#C94A00', right: '#7A2B00', cls: 's-top', gloss: true },
+  { y: 40, top: 'url(#m-ce-top)', left: '#D2C9B8', right: '#E3DCCD', cls: 's-base' },
+  { y: 24, top: 'url(#m-gl-top)', left: '#A3BEEB', right: '#BAD0F2', cls: 's-mid' },
+  { y: 8, top: 'url(#m-or-top)', left: '#C94D00', right: '#E85F00', cls: 's-top', gloss: true },
 ];
 ---
 

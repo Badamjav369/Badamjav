@@ -14,6 +14,9 @@ interface Props {
 }
 
 const { title, description, lang = 'en', path } = Astro.props;
+// Search engines want full addresses for these links.
+const abs = (p: string) => new URL(p, Astro.site ?? Astro.url).href;
+const canonical = abs(Astro.url.pathname);
 ---
 
 <!doctype html>
@@ -40,16 +43,25 @@ const { title, description, lang = 'en', path } = Astro.props;
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
     <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {
       path &&
-        locales.map((l: Locale) => <link rel="alternate" hreflang={l} href={localePath(l, path)} />)
+        [
+          ...locales.map((l: Locale) => <link rel="alternate" hreflang={l} href={abs(localePath(l, path))} />),
+          <link rel="alternate" hreflang="x-default" href={abs(localePath('en', path))} />,
+        ]
     }
   </head>
   <body>
+    <div class="scroll-progress" aria-hidden="true"></div>
     <MaterialDefs />
     <slot />
+    <script>
+      import '../scripts/motion';
+    </script>
   </body>
 </html>

@@ -20,6 +20,11 @@
   --font-sans: "Onest Variable", ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Unbounded has no Ө or Ү, so Mongolian headings use Onest, which has them. */
+html[lang='mn'] {
+  --font-display: "Onest Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
 /* ------------------------------------------------------------------
    Night: the same token names with dark values.
    <html data-theme> is set before the first paint (see Base.astro);
@@ -185,7 +190,20 @@ html.theme-vt::view-transition-new(root) {
   font-weight: 600;
   text-decoration: none;
   color: inherit;
-  transition: transform 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  transition: transform 0.25s ease, translate 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 100;
+  pointer-events: none;
+  background: linear-gradient(90deg, #ffb066, #ff6a00);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
 }
 
 .btn:active {
@@ -280,18 +298,6 @@ html.theme-vt::view-transition-new(root) {
   overflow: visible;
 }
 
-html[data-theme="dark"] .logo-mark .s-base polygon:nth-child(1) {
-  fill: #cfcfcf;
-}
-
-html[data-theme="dark"] .logo-mark .s-base polygon:nth-child(2) {
-  fill: #b5b5b5;
-}
-
-html[data-theme="dark"] .logo-mark .s-base polygon:nth-child(3) {
-  fill: #f2f2f2;
-}
-
 .logo-mark .s {
   transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.5);
 }
@@ -306,7 +312,7 @@ a:focus-visible > .logo-mark .s-mid {
   transform: translateY(-6px);
 }
 
-/* On the home page the layers drop onto each other when it opens: rubber, then chrome, then orange. */
+/* On the home page the layers drop onto each other when it opens: ceramic, then glass, then orange. */
 .logo-mark--intro .s {
   animation: logo-drop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.25) backwards;
 }
@@ -362,4 +368,91 @@ html[lang='mn'] .logo-word {
   @view-transition {
     navigation: none;
   }
+}
+
+/* One glass bar with the logo, the links and the controls. It stays at the top while the page scrolls. */
+.dock {
+  --edge: 20px;
+  position: fixed;
+  color: var(--color-ink);
+  z-index: 1000;
+  top: 14px;
+  left: max(var(--edge), calc((100vw - var(--sbw, 0px) - 1240px) / 2));
+  right: max(var(--edge), calc((100vw - var(--sbw, 0px) - 1240px) / 2));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px 6px 16px;
+  border-radius: 999px;
+  border: 1px solid rgb(255 255 255 / 0.55);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0.34));
+  backdrop-filter: blur(14px) saturate(1.5);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  transform: translateZ(0);
+  box-shadow:
+    0 14px 34px -16px rgb(60 30 0 / 0.3),
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 -1px 0 rgb(255 255 255 / 0.35);
+  transition:
+    background-color 0.4s ease,
+    border-color 0.4s ease,
+    box-shadow 0.4s ease;
+}
+
+html[data-theme="dark"] .dock {
+  border-color: rgb(255 255 255 / 0.14);
+  background: linear-gradient(180deg, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.04));
+  box-shadow:
+    0 14px 34px -16px rgb(0 0 0 / 0.7),
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    inset 0 -1px 0 rgb(255 255 255 / 0.04);
+}
+
+.dock.is-floating {
+  box-shadow:
+    0 20px 44px -16px rgb(60 30 0 / 0.38),
+    inset 0 1px 0 rgb(255 255 255 / 0.95),
+    inset 0 -1px 0 rgb(255 255 255 / 0.35);
+}
+
+html[data-theme="dark"] .dock.is-floating {
+  box-shadow:
+    0 20px 44px -16px rgb(0 0 0 / 0.8),
+    inset 0 1px 0 rgb(255 255 255 / 0.18),
+    inset 0 -1px 0 rgb(255 255 255 / 0.04);
+}
+
+@media (min-width: 768px) {
+  .dock {
+    --edge: 60px;
+  }
+}
+
+/* The back link and the logo link in a page's dock (project pages and the games page). */
+.sc-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px 0 10px;
+  border-radius: 999px;
+  border: 1px solid var(--ctl-border);
+  color: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background-color 0.2s ease;
+}
+
+.sc-back:hover {
+  background: rgb(127 127 127 / 0.14);
+}
+
+.sc-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
 }

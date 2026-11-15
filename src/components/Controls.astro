@@ -15,14 +15,16 @@ interface Props {
   path?: string;
   /** Keep an empty slot in the layout on wide screens too (off where the bar is not at the page's right edge). */
   slotOnDesktop?: boolean;
+  /** Sit inside a bar of its own (no pinned capsule, no empty slot). */
+  docked?: boolean;
 }
 
-const { locale, path, slotOnDesktop = true } = Astro.props;
+const { locale, path, slotOnDesktop = true, docked = false } = Astro.props;
 const t = getContent(locale);
 ---
 
-<span class:list={['controls-slot', { 'controls-slot--phone': !slotOnDesktop }, { 'controls-slot--short': !path }]} aria-hidden="true"></span>
-<div class="controls" role="group" aria-label={t.theme.controls} data-controls>
+{docked ? null : <span class:list={['controls-slot', { 'controls-slot--phone': !slotOnDesktop }, { 'controls-slot--short': !path }]} aria-hidden="true"></span>}
+<div class:list={['controls', { 'controls--docked': docked }]} role="group" aria-label={t.theme.controls} {...(docked ? {} : { 'data-controls': '' })}>
   <ThemeToggle locale={locale} />
   {
     path && (
@@ -89,6 +91,16 @@ const t = getContent(locale);
       inset 0 1px 0 rgb(255 255 255 / 0.25);
   }
 
+  .controls--docked {
+    position: static;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
   .controls-divider {
     width: 1px;
     height: 18px;
@@ -107,7 +119,11 @@ const t = getContent(locale);
   // own layer, so sections further down could paint over it while scrolling.
   const bars = document.querySelectorAll<HTMLElement>('[data-controls]');
   bars.forEach((b) => document.body.appendChild(b));
-  const update = () => bars.forEach((b) => b.classList.toggle('is-floating', window.scrollY > 40));
+  const docks = document.querySelectorAll<HTMLElement>('[data-dock]');
+  const update = () => {
+    bars.forEach((b) => b.classList.toggle('is-floating', window.scrollY > 40));
+    docks.forEach((d) => d.classList.toggle('is-floating', window.scrollY > 40));
+  };
   update();
   window.addEventListener('scroll', update, { passive: true });
 </script>

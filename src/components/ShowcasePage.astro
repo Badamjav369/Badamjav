@@ -8,6 +8,7 @@ import Base from '../layouts/Base.astro';
 import ArchStack from './ArchStack.astro';
 import Controls from './Controls.astro';
 import Logo from './Logo.astro';
+import NextProject from './NextProject.astro';
 import { getContent, localePath, type Locale } from '../i18n';
 
 interface Props {
@@ -36,46 +37,42 @@ const filler = moreDesktops.length > 1 && (moreDesktops.length - 1) % 2 === 1 ? 
 const restPhones = filler ? morePhones.slice(1) : morePhones;
 
 const vars = [
-  `--sc-bg:${theme.bg}`,
-  `--sc-ink:${theme.ink}`,
-  `--sc-muted:${theme.muted}`,
-  `--sc-accent:${theme.accent}`,
-  `--sc-on-accent:${theme.onAccent}`,
-  `--sc-surface:${theme.surface}`,
-].join(';');
+  `--p-bg:${theme.bg}`,
+  `--p-ink:${theme.ink}`,
+  `--p-muted:${theme.muted}`,
+  `--p-accent:${theme.accent}`,
+  `--p-on-accent:${theme.onAccent}`,
+  `--p-surface:${theme.surface}`,
+  `--p-glow:${theme.glow}`,
+  theme.night ? `--p-night-accent:${theme.night.accent}` : '',
+  theme.night ? `--p-night-on:${theme.night.onAccent}` : '',
+]
+  .filter(Boolean)
+  .join(';');
 
-const nextStyle = next.theme ? `background:${next.theme.bg};color:${next.theme.ink}` : undefined;
 ---
 
 <Base title={`${p.title} | ${t.hero.name}`} description={p.summary} lang={t.lang} path={path}>
-  <div class:list={['sc', `sc--${theme.frame}`, theme.mono && 'sc--mono']} style={vars}>
-    <header class="sc-hero">
-      {theme.effect === 'rain' && <canvas class="sc-rain" data-rain aria-hidden="true"></canvas>}
-      {
-        theme.effect === 'steps' && (
-          <svg class="sc-steps" viewBox="0 0 400 400" aria-hidden="true">
-            <path d="M40 360 H140 V280 H220 V200 H300 V120 H380" fill="none" stroke="#fff" stroke-width="34" stroke-linejoin="round" stroke-linecap="round" />
-            <circle cx="372" cy="74" r="22" fill="#fbbf24" />
-          </svg>
-        )
-      }
+<div class="dock" data-dock>
+  <a class="sc-back" href={`${localePath(locale, '/')}#work`}>
+    <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+    </svg>
+    {t.project.back}
+  </a>
+  <a class="sc-home" href={localePath(locale, '/')} aria-label={t.hero.name}>
+    <Logo size={34} />
+    <span class="sc-counter">{num} / {pad(total)}</span>
+  </a>
+  <div class="sc-bar-right">
+    <a class="sc-next-link" href={nextHref}>{t.project.next}: {next.name}</a>
+    <Controls locale={locale} path={path} docked />
+  </div>
+</div>
 
-      <div class="wrap sc-bar">
-        <a class="sc-back" href={`${localePath(locale, '/')}#work`}>
-          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
-          </svg>
-          {t.project.back}
-        </a>
-        <a class="sc-home" href={localePath(locale, '/')} aria-label={t.hero.name}>
-          <Logo size={34} dark />
-          <span class="sc-counter">{num} / {pad(total)}</span>
-        </a>
-        <div class="sc-bar-right">
-          <a class="sc-next-link" href={nextHref}>{t.project.next}: {next.name}</a>
-          <Controls locale={locale} path={path} />
-        </div>
-      </div>
+  <div class:list={['sc', `sc--${theme.frame}`]} style={vars}>
+    <header class="sc-hero">
+      <div class="sc-spacer" aria-hidden="true"></div>
 
       <div class="wrap sc-hero-grid">
         <div class="sc-copy">
@@ -154,26 +151,34 @@ const nextStyle = next.theme ? `background:${next.theme.bg};color:${next.theme.i
           <div class="wrap">
             <h2 id="sc-screens-title" class="sc-section-title">{t.project.screens}</h2>
             <div class="sc-gallery">
-              {moreDesktops.map((s, i) => (
-                <figure class:list={['sc-shot', i === 0 && 'sc-shot--wide']} data-sc-reveal>
-                  <div class="frame frame--browser">
-                    <div class="frame-bar" aria-hidden="true">
-                      <i></i><i></i><i></i>
-                      <span class="frame-url">{theme.url}</span>
+              {moreDesktops.map((s, i) => {
+                const paired = filler && i === moreDesktops.length - 1;
+                const shot = (
+                  <figure class:list={['sc-shot', i === 0 && 'sc-shot--wide', paired && 'sc-shot--pair']} data-sc-reveal>
+                    <div class="frame frame--browser">
+                      <div class="frame-bar" aria-hidden="true">
+                        <i></i><i></i><i></i>
+                        <span class="frame-url">{theme.url}</span>
+                      </div>
+                      <img src={s.src} alt={s.label} width="1800" height="1125" loading="lazy" />
                     </div>
-                    <img src={s.src} alt={s.label} width="1800" height="1125" loading="lazy" />
+                    <figcaption>{s.label}</figcaption>
+                  </figure>
+                );
+                return paired ? (
+                  <div class="sc-pair">
+                    {shot}
+                    <figure class="sc-shot sc-shot--phone sc-shot--fill" data-sc-reveal>
+                      <div class="frame frame--phone">
+                        <img src={filler.src} alt={filler.label} width="780" height="1688" loading="lazy" />
+                      </div>
+                      <figcaption>{filler.label}</figcaption>
+                    </figure>
                   </div>
-                  <figcaption>{s.label}</figcaption>
-                </figure>
-              ))}
-              {filler && (
-                <figure class="sc-shot sc-shot--phone sc-shot--fill" data-sc-reveal>
-                  <div class="frame frame--phone">
-                    <img src={filler.src} alt={filler.label} width="780" height="1688" loading="lazy" />
-                  </div>
-                  <figcaption>{filler.label}</figcaption>
-                </figure>
-              )}
+                ) : (
+                  shot
+                );
+              })}
             </div>
             {restPhones.length > 0 && (
               <div class="sc-phones">
@@ -203,107 +208,75 @@ const nextStyle = next.theme ? `background:${next.theme.bg};color:${next.theme.i
 
     <div class="sc-next-wrap">
       <div class="wrap">
-        <a class={`next-bar mat-${next.material} grain`} href={nextHref} style={nextStyle}>
-          <span>
-            <span class="next-bar-kicker">{t.project.next}</span>
-            <span class="next-bar-name">{next.title}</span>
-          </span>
-          <svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
-          </svg>
-        </a>
+        <NextProject locale={locale} t={t} next={next} />
       </div>
     </div>
   </div>
 </Base>
 
 <style>
+  /* The project's own palette, in both modes. Day: the page is its pale tint with dark text.
+     Night: the same page turns to a deep tint of the project's colour with light text, and the window frames go dark.
+     A project made dark (frame: 'dark') keeps its own colours in both. */
   .sc {
+    --sc-bg: var(--p-bg);
+    --sc-ink: #0f0f11;
+    --sc-muted: #4a4a52;
+    --sc-accent: var(--p-accent);
+    --sc-on-accent: var(--p-on-accent);
+    --sc-surface: var(--p-surface);
+    --sc-glow: var(--p-glow);
+    --sc-paper: var(--sc-surface);
+    --sc-fill: rgb(15 15 17 / 0.06);
+    --sc-edge: rgb(15 15 17 / 0.14);
     background: var(--sc-surface);
   }
 
-  /* ---------- Hero, in the project's own colours ---------- */
+  .sc--dark {
+    --sc-ink: var(--p-ink);
+    --sc-muted: var(--p-muted);
+    --sc-paper: var(--sc-bg);
+    --sc-fill: rgb(255 255 255 / 0.08);
+    --sc-edge: rgb(255 255 255 / 0.16);
+  }
+
+  :global(html[data-theme='dark']) .sc--light {
+    --sc-surface: color-mix(in srgb, var(--p-glow) 12%, #0c0c13);
+    --sc-ink: #f3f3f6;
+    --sc-muted: rgb(243 243 246 / 0.72);
+    --sc-accent: var(--p-night-accent, var(--p-accent));
+    --sc-on-accent: var(--p-night-on, var(--p-on-accent));
+    --sc-fill: rgb(255 255 255 / 0.07);
+    --sc-edge: rgb(255 255 255 / 0.16);
+  }
+
+  /* ---------- Hero: the home page's look (soft glow, dot grid, glass bar), in the project's colours ---------- */
   .sc-hero {
     position: relative;
     overflow: hidden;
     padding-bottom: clamp(56px, 8vw, 110px);
-    background: var(--sc-bg);
+    background:
+      radial-gradient(ellipse 55% 60% at 78% 42%, color-mix(in srgb, var(--sc-glow) 30%, transparent), transparent 70%),
+      radial-gradient(ellipse 40% 45% at 8% 95%, color-mix(in srgb, var(--sc-glow) 14%, transparent), transparent 70%),
+      var(--sc-paper);
     color: var(--sc-ink);
     isolation: isolate;
   }
 
-  .sc-rain {
+  .sc-hero::after {
+    content: '';
     position: absolute;
     inset: 0;
     z-index: -1;
-    width: 100%;
-    height: 100%;
-    opacity: 0.55;
+    background-image: radial-gradient(color-mix(in srgb, var(--sc-ink) 18%, transparent) 1px, transparent 1.3px);
+    background-size: 26px 26px;
+    -webkit-mask-image: radial-gradient(ellipse 70% 65% at 70% 45%, #000 0%, transparent 75%);
+    mask-image: radial-gradient(ellipse 70% 65% at 70% 45%, #000 0%, transparent 75%);
     pointer-events: none;
   }
 
-  .sc-steps {
-    position: absolute;
-    right: -60px;
-    bottom: -40px;
-    z-index: -1;
-    width: min(56vw, 620px);
-    opacity: 0.09;
-    pointer-events: none;
-  }
-
-  .sc-hero::before {
-    content: '';
-    position: absolute;
-    z-index: -1;
-    top: -20%;
-    right: 10%;
-    width: 50vw;
-    height: 50vw;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgb(255 255 255 / 0.16), transparent 62%);
-    pointer-events: none;
-  }
-
-  .sc--dark .sc-hero::before {
-    background: radial-gradient(circle, rgb(143 217 182 / 0.12), transparent 62%);
-  }
-
-  .sc-bar {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding-top: 22px;
-  }
-
-  .sc-back {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    min-height: 44px;
-    padding: 0 18px 0 12px;
-    border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.22);
-    background: rgb(255 255 255 / 0.1);
-    color: inherit;
-    font-size: 15px;
-    font-weight: 600;
-    text-decoration: none;
-    backdrop-filter: blur(8px);
-    transition: background-color 0.2s ease;
-  }
-
-  .sc-back:hover {
-    background: rgb(255 255 255 / 0.18);
-  }
-
-  .sc-home {
-    display: inline-flex;
-    align-items: center;
-    gap: 12px;
-    min-height: 44px;
-    color: inherit;
-    text-decoration: none;
+  .sc-spacer {
+    height: 76px;
   }
 
   .sc-counter {
@@ -342,7 +315,7 @@ const nextStyle = next.theme ? `background:${next.theme.bg};color:${next.theme.i
     display: grid;
     gap: 56px;
     align-items: center;
-    padding-top: clamp(40px, 7vw, 88px);
+    padding-top: clamp(24px, 4vw, 56px);
   }
 
   @media (min-width: 1080px) {
@@ -364,20 +337,14 @@ const nextStyle = next.theme ? `background:${next.theme.bg};color:${next.theme.i
   .sc-kicker span {
     padding: 5px 12px;
     border-radius: 999px;
-    background: rgb(255 255 255 / 0.12);
-    border: 1px solid rgb(255 255 255 / 0.16);
+    background: var(--sc-fill);
+    border: 1px solid var(--sc-edge);
   }
 
   .sc-kicker span:first-child {
     background: var(--sc-accent);
     border-color: transparent;
     color: var(--sc-on-accent);
-  }
-
-  .sc--mono .sc-kicker,
-  .sc--mono .sc-facts dt,
-  .sc--mono .frame-url {
-    font-family: 'JetBrains Mono', ui-monospace, 'Cascadia Mono', Consolas, monospace;
   }
 
   .sc-title {
@@ -465,7 +432,7 @@ const nextStyle = next.theme ? `background:${next.theme.bg};color:${next.theme.i
   .sc-btn--ghost {
     background: transparent;
     color: inherit;
-    border: 1.5px solid rgb(255 255 255 / 0.4);
+    border: 1.5px solid var(--sc-edge);
     box-shadow: none;
   }
 
@@ -476,8 +443,8 @@ const nextStyle = next.theme ? `background:${next.theme.bg};color:${next.theme.i
     margin: 0;
     padding: 12px 18px;
     border-radius: 999px;
-    background: rgb(255 255 255 / 0.12);
-    border: 1px solid rgb(255 255 255 / 0.2);
+    background: var(--sc-fill);
+    border: 1px solid var(--sc-edge);
     font-size: 14px;
     font-weight: 600;
   }
@@ -509,7 +476,8 @@ const nextStyle = next.theme ? `background:${next.theme.bg};color:${next.theme.i
       0 18px 36px -24px rgb(0 0 0 / 0.4);
   }
 
-  .sc--dark .frame--browser {
+  .sc--dark .frame--browser,
+  :global(html[data-theme='dark']) .sc .frame--browser {
     background: #1b2226;
     border-color: #2a3539;
   }
@@ -524,7 +492,8 @@ const nextStyle = next.theme ? `background:${next.theme.bg};color:${next.theme.i
     border-bottom: 1px solid rgb(0 0 0 / 0.06);
   }
 
-  .sc--dark .frame-bar {
+  .sc--dark .frame-bar,
+  :global(html[data-theme='dark']) .sc .frame-bar {
     background: #161c1f;
     border-color: #232b2f;
   }
@@ -536,7 +505,8 @@ const nextStyle = next.theme ? `background:${next.theme.bg};color:${next.theme.i
     background: #d4d4dc;
   }
 
-  .sc--dark .frame-bar i {
+  .sc--dark .frame-bar i,
+  :global(html[data-theme='dark']) .sc .frame-bar i {
     background: #34434a;
   }
 
@@ -554,7 +524,8 @@ const nextStyle = next.theme ? `background:${next.theme.bg};color:${next.theme.i
     text-overflow: ellipsis;
   }
 
-  .sc--dark .frame-url {
+  .sc--dark .frame-url,
+  :global(html[data-theme='dark']) .sc .frame-url {
     background: #0d1012;
     color: #93a19c;
   }
@@ -581,7 +552,7 @@ const nextStyle = next.theme ? `background:${next.theme.bg};color:${next.theme.i
     position: absolute;
     right: -2%;
     bottom: -4%;
-    width: 25%;
+    width: 30%;
     transform: rotate(4deg);
   }
 
@@ -593,7 +564,7 @@ const nextStyle = next.theme ? `background:${next.theme.bg};color:${next.theme.i
     .sc-devices .frame--phone {
       right: 2%;
       bottom: -12%;
-      width: 30%;
+      width: 38%;
     }
 
     .sc-devices {
@@ -604,10 +575,6 @@ const nextStyle = next.theme ? `background:${next.theme.bg};color:${next.theme.i
   /* ---------- Screens ---------- */
   .sc-screens {
     padding: clamp(72px, 9vw, 120px) 0 clamp(40px, 6vw, 80px);
-    color: #14123a;
-  }
-
-  .sc--dark .sc-screens {
     color: var(--sc-ink);
   }
 
@@ -634,6 +601,35 @@ const nextStyle = next.theme ? `background:${next.theme.bg};color:${next.theme.i
     }
   }
 
+  /* A wide screen beside a phone: on a big window the wide one grows to the phone's height. */
+  .sc-pair {
+    grid-column: 1 / -1;
+    display: grid;
+    gap: 40px 28px;
+  }
+
+  @media (min-width: 860px) {
+    .sc-pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1500px) {
+    .sc-pair {
+      grid-template-columns: auto minmax(0, 1fr);
+    }
+
+    .sc-pair .sc-shot--pair {
+      justify-self: start;
+    }
+
+    .sc-pair .sc-shot--pair .frame img {
+      height: calc(286px * 1688 / 780 - 22px);
+      width: auto;
+      aspect-ratio: 1800 / 1125;
+    }
+  }
+
   .sc-shot {
     margin: 0;
   }
@@ -654,7 +650,7 @@ const nextStyle = next.theme ? `background:${next.theme.bg};color:${next.theme.i
   }
 
   .sc-shot--phone {
-    width: min(260px, 70vw);
+    width: min(300px, 80vw);
   }
 
   .sc-shot--fill {
@@ -689,47 +685,6 @@ const nextStyle = next.theme ? `background:${next.theme.bg};color:${next.theme.i
   .sc-next-wrap {
     padding: 0 0 clamp(48px, 7vw, 88px);
     background: var(--color-paper);
-  }
-
-  /* At night a light project's screen section turns to a deep tint of its own colour. */
-  :global(html[data-theme='dark']) .sc--light {
-    background: #14132b;
-  }
-
-  :global(html[data-theme='dark']) .sc--light .sc-screens {
-    color: #e6e6f5;
-  }
-
-  .next-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 26px 30px;
-    border-radius: 22px;
-    color: #000;
-    text-decoration: none;
-    overflow: hidden;
-    transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2);
-  }
-
-  .next-bar:hover {
-    transform: translateY(-4px);
-  }
-
-  .next-bar-kicker {
-    display: block;
-    font-size: 13px;
-    font-weight: 600;
-  }
-
-  .next-bar-name {
-    display: block;
-    margin-top: 4px;
-    font-family: var(--font-display);
-    font-size: clamp(1.25rem, 2.4vw, 1.9rem);
-    font-weight: 700;
-    letter-spacing: -0.02em;
   }
 </style>
 

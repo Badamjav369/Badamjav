@@ -4,7 +4,7 @@
  * with a hand-drawn icon on it that moves when you point at it.
  */
 import HobbyFavorites from './HobbyFavorites.astro';
-import type { Content, Hobby } from '../i18n';
+import { localePath, type Content, type Hobby, type Locale } from '../i18n';
 
 interface Props {
   t: Content;
@@ -12,12 +12,15 @@ interface Props {
 
 const { t } = Astro.props;
 const first = t.hobbies[0]?.kind;
+// Hobbies without a page of their own are tabs; when every hobby has a page there are no tabs and no panels.
+const tabbed = t.hobbies.filter((h) => !h.page);
+const locale = t.lang as Locale;
 
 // Which material each kind of tile is made of.
 const tileFor: Record<Hobby['kind'], string> = {
   music: 'orange',
   anime: 'clay',
-  hiking: 'glass',
+  science: 'glass',
   games: 'chrome',
   reading: 'ceramic',
 };
@@ -42,6 +45,10 @@ const rays = Array.from({ length: 14 }, (_, i) => {
   <!-- Paint for the icons below. -->
   <svg class="icon-defs" width="0" height="0" aria-hidden="true" focusable="false">
     <defs>
+      <radialGradient id="h-glow" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#FF8A3D" stop-opacity="0.85"></stop>
+        <stop offset="1" stop-color="#FF8A3D" stop-opacity="0"></stop>
+      </radialGradient>
       <linearGradient id="h-black" x1="0" y1="0" x2="0" y2="1">
         <stop offset="0" stop-color="#3A3A3A"></stop>
         <stop offset="1" stop-color="#0B0B0B"></stop>
@@ -71,6 +78,7 @@ const rays = Array.from({ length: 14 }, (_, i) => {
         <stop offset="0" stop-color="#4A4F55"></stop>
         <stop offset="1" stop-color="#121212"></stop>
       </linearGradient>
+      <clipPath id="h-gclip"><rect x="32" y="66" width="136" height="76" rx="9"></rect></clipPath>
       <linearGradient id="h-screen" x1="0" y1="0" x2="1" y2="1">
         <stop offset="0" stop-color="#1F2430"></stop>
         <stop offset="1" stop-color="#3B1D0A"></stop>
@@ -111,25 +119,41 @@ const rays = Array.from({ length: 14 }, (_, i) => {
     </defs>
   </svg>
 
-  <ul class="hobbies" role="tablist" aria-label={t.outside.title} data-hobby-tabs>
+  <ul class="hobbies" role={tabbed.length ? 'tablist' : undefined} aria-label={t.outside.title} data-hobby-tabs>
     {
-      t.hobbies.map((h) => (
-        <li class:list={['hobby', `hobby--${h.kind}`, { 'is-active': h.kind === first }]} role="presentation">
-          <button
-            class="hobby-btn"
-            type="button"
-            role="tab"
-            id={`hobby-tab-${h.kind}`}
-            aria-controls={`hobby-panel-${h.kind}`}
-            aria-selected={h.kind === first ? 'true' : 'false'}
-            tabindex={h.kind === first ? 0 : -1}
-            data-hobby-tab={h.kind}
-          >
+      t.hobbies.map((h) => {
+        // A hobby with its own page is a link to it; the others are tabs that show their favourites below.
+        const Tag = h.page ? 'a' : 'button';
+        const attrs = h.page
+          ? { href: localePath(locale, h.page) }
+          : {
+              type: 'button',
+              role: 'tab',
+              id: `hobby-tab-${h.kind}`,
+              'aria-controls': `hobby-panel-${h.kind}`,
+              'aria-selected': h.kind === first ? 'true' : 'false',
+              tabindex: h.kind === first ? 0 : -1,
+              'data-hobby-tab': h.kind,
+            };
+        return (
+        <li class:list={['hobby', `hobby--${h.kind}`, { 'is-active': h.kind === first }]} role={tabbed.length ? 'presentation' : undefined}>
+          <Tag class="hobby-btn" {...attrs}>
           <div class={`tile tile--${tileFor[h.kind]} ${tileFor[h.kind] === 'orange' || tileFor[h.kind] === 'clay' ? 'grain' : ''}`}>
             <svg class="icon" viewBox="0 0 200 200" aria-hidden="true">
               {h.kind === 'music' && (
                 <>
-                  <g class="hp">
+                  {/* Sound coming out of both ear cups */}
+                  {[0, 1, 2].map((k) => (
+                    <>
+                      <path class="mu-wave mu-wave-l mu-anim" style={`--d:${k * 0.5}s`} d="M20 142 Q11 160 20 178" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" />
+                      <path class="mu-wave mu-wave-r mu-anim" style={`--d:${k * 0.5}s`} d="M180 142 Q189 160 180 178" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" />
+                    </>
+                  ))}
+                  {/* A small equaliser between the cups */}
+                  {[0, 1, 2, 3, 4].map((k) => (
+                    <rect class="mu-eq mu-anim" style={`--T:${[0.62, 0.48, 0.7, 0.54, 0.66][k]}s;--d:-${k * 0.17}s`} x={81 + k * 8} y="150" width="5" height="34" rx="2.5" fill={k % 2 ? '#17202b' : '#fff'} />
+                  ))}
+                  <g class="hp mu-anim">
                     <path d="M46 134 C46 64, 154 64, 154 134" fill="none" stroke="#111" stroke-width="14" stroke-linecap="round" />
                     <path d="M53 124 C57 77, 143 77, 147 124" fill="none" stroke="url(#h-chrome)" stroke-width="4" stroke-linecap="round" />
                     <rect x="38" y="120" width="16" height="18" rx="4" fill="url(#h-chrome)" />
@@ -140,15 +164,15 @@ const rays = Array.from({ length: 14 }, (_, i) => {
                     <rect x="130" y="138" width="10" height="44" rx="5" fill="#2A2A2A" />
                     <rect x="34" y="139" width="5" height="28" rx="2.5" fill="#fff" opacity="0.35" />
                     <rect x="142" y="139" width="5" height="28" rx="2.5" fill="#fff" opacity="0.35" />
-                    <circle cx="46" cy="166" r="4.5" fill="#FF6A00" />
-                    <circle cx="154" cy="166" r="4.5" fill="#FF6A00" />
+                    <circle class="mu-led mu-anim" cx="46" cy="166" r="4.5" fill="#FF6A00" />
+                    <circle class="mu-led mu-anim" cx="154" cy="166" r="4.5" fill="#FF6A00" />
                   </g>
-                  <g class="note note-1">
+                  <g class="note note-1 mu-anim">
                     <path d="M96 54 V26 L120 19 V47" fill="none" stroke="#fff" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />
                     <ellipse cx="89" cy="55" rx="8.5" ry="6.5" fill="#fff" transform="rotate(-20 89 55)" />
                     <ellipse cx="113" cy="48" rx="8.5" ry="6.5" fill="#fff" transform="rotate(-20 113 48)" />
                   </g>
-                  <g class="note note-2">
+                  <g class="note note-2 mu-anim">
                     <path d="M154 70 V40 Q166 44 168 56" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" />
                     <ellipse cx="148" cy="71" rx="7.5" ry="5.8" fill="#fff" transform="rotate(-20 148 71)" />
                   </g>
@@ -226,18 +250,47 @@ const rays = Array.from({ length: 14 }, (_, i) => {
                 </>
               )}
 
-              {h.kind === 'hiking' && (
+              {h.kind === 'science' && (
                 <>
-                  <circle class="sun" cx="148" cy="58" r="20" fill="url(#h-sun)" />
-                  <path d="M70 170 L128 76 L190 170 Z" fill="url(#h-rock-back)" />
-                  <path d="M128 76 L142 99 L134 95 L126 104 L119 94 L113 100 Z" fill="#fff" />
-                  <path d="M10 170 L80 56 L150 170 Z" fill="url(#h-rock-front)" />
-                  <path d="M80 56 L150 170 L98 170 Z" fill="#000" opacity="0.25" />
-                  <path d="M80 56 L98 85 L88 81 L80 92 L71 81 L62 86 Z" fill="#fff" />
-                  <path class="trail" d="M46 170 C60 152, 72 140, 66 126 S 84 102, 80 92" fill="none" stroke="#FF6A00" stroke-width="3" stroke-dasharray="5 6" stroke-linecap="round" />
-                  <line x1="80" y1="57" x2="80" y2="28" stroke="#111" stroke-width="3" stroke-linecap="round" />
-                  <path class="flag" d="M80 28 L106 35 L80 43 Z" fill="#FF6A00" />
-                  <rect x="4" y="169" width="192" height="5" rx="2.5" fill="#111" opacity="0.18" />
+                  <circle class="sci-ring sci-anim" cx="100" cy="100" r="24" fill="none" stroke="#FF6A00" stroke-width="3" />
+                  <g class="sci-atom sci-anim">
+                    <g transform="rotate(0 100 100)">
+                      <ellipse cx="100" cy="100" rx="80" ry="29" fill="none" stroke="#17202b" stroke-width="3.6" opacity="0.88" />
+                      <g class="sci-ex sci-anim" style="--T:3.1s;--d:-0s">
+                        <g class="sci-ey sci-anim" style="--T:3.1s;--d:-0s">
+                          <circle cx="100" cy="100" r="9.5" fill="url(#h-sun)" stroke="#17202b" stroke-width="2.4" />
+                          <circle cx="97" cy="97" r="2.6" fill="#fff" opacity="0.85" />
+                        </g>
+                      </g>
+                    </g>
+                    <g transform="rotate(60 100 100)">
+                      <ellipse cx="100" cy="100" rx="80" ry="29" fill="none" stroke="#17202b" stroke-width="3.6" opacity="0.88" />
+                      <g class="sci-ex sci-anim" style="--T:2.5s;--d:-0.9s">
+                        <g class="sci-ey sci-anim" style="--T:2.5s;--d:-0.9s">
+                          <circle cx="100" cy="100" r="9.5" fill="url(#h-sun)" stroke="#17202b" stroke-width="2.4" />
+                          <circle cx="97" cy="97" r="2.6" fill="#fff" opacity="0.85" />
+                        </g>
+                      </g>
+                    </g>
+                    <g transform="rotate(120 100 100)">
+                      <ellipse cx="100" cy="100" rx="80" ry="29" fill="none" stroke="#17202b" stroke-width="3.6" opacity="0.88" />
+                      <g class="sci-ex sci-anim" style="--T:3.7s;--d:-1.8s">
+                        <g class="sci-ey sci-anim" style="--T:3.7s;--d:-1.8s">
+                          <circle cx="100" cy="100" r="9.5" fill="url(#h-sun)" stroke="#17202b" stroke-width="2.4" />
+                          <circle cx="97" cy="97" r="2.6" fill="#fff" opacity="0.85" />
+                        </g>
+                      </g>
+                    </g>
+                  </g>
+                  <g class="sci-nuc sci-anim">
+                    <circle cx="94" cy="104" r="14" fill="url(#h-black)" />
+                    <circle cx="109" cy="97" r="14" fill="url(#h-sun)" />
+                    <circle cx="97" cy="90" r="14" fill="url(#h-iris)" />
+                    <circle cx="100" cy="83" r="3.2" fill="#fff" opacity="0.8" />
+                  </g>
+                  <path class="sci-tw sci-anim" d="M30 40 l3 -9 l3 9 l9 3 l-9 3 l-3 9 l-3 -9 l-9 -3 z" fill="#FF6A00" />
+                  <path class="sci-tw sci-tw-2 sci-anim" d="M168 150 l2.4 -7 l2.4 7 l7 2.4 l-7 2.4 l-2.4 7 l-2.4 -7 l-7 -2.4 z" fill="#17202b" />
+                  <path class="sci-tw sci-tw-3 sci-anim" d="M164 34 l2 -6 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 z" fill="#FF6A00" />
                 </>
               )}
 
@@ -249,13 +302,31 @@ const rays = Array.from({ length: 14 }, (_, i) => {
                     <rect x="21" y="61" width="158" height="86" rx="17" fill="none" stroke="#fff" stroke-opacity="0.18" />
                     <rect x="32" y="66" width="136" height="76" rx="9" fill="url(#h-screen)" />
                     <circle cx="25" cy="104" r="2.2" fill="#444" />
-                    <rect x="64" y="124" width="72" height="4" rx="2" fill="#FF6A00" />
-                    <rect x="112" y="108" width="22" height="4" rx="2" fill="#FF6A00" opacity="0.6" />
-                    <circle cx="124" cy="98" r="4" fill="#FFB800" />
-                    <rect class="px-hero" x="82" y="110" width="13" height="13" rx="2.5" fill="#fff" />
+                    {/* An endless runner: the hero runs along the ground and jumps the spikes, grabbing a coin as it goes */}
+                    <g clip-path="url(#h-gclip)">
+                      <rect class="gm-cloud gm-anim" x="150" y="76" width="22" height="6" rx="3" fill="#fff" opacity="0.22" />
+                      <rect class="gm-cloud gm-cloud-2 gm-anim" x="190" y="90" width="14" height="5" rx="2.5" fill="#fff" opacity="0.16" />
+                      <rect x="28" y="124" width="144" height="20" fill="#2A1507" />
+                      <rect x="28" y="123" width="144" height="3" fill="#FF6A00" />
+                      <g class="gm-dashes gm-anim">
+                        {Array.from({ length: 10 }, (_, k) => <rect x={28 + k * 24} y="131" width="10" height="3" rx="1.5" fill="#FF6A00" opacity="0.45" />)}
+                      </g>
+                      <path class="gm-spike gm-anim" d="M170 123 L176 110 L182 123 Z" fill="#FF6A00" />
+                      <g class="gm-coin gm-anim">
+                        <circle cx="175" cy="92" r="4.5" fill="#FFB800" />
+                        <rect x="174" y="89" width="2" height="6" rx="1" fill="#fff" opacity="0.7" />
+                      </g>
+                      <path class="gm-spark gm-anim" d="M88 90 l2 -6 l2 6 l6 2 l-6 2 l-2 6 l-2 -6 l-6 -2 z" fill="#FFE08A" />
+                      <g class="px-hero gm-anim">
+                        <rect x="82" y="110" width="13" height="13" rx="2.5" fill="#fff" />
+                        <rect x="89" y="113.5" width="3" height="3.5" rx="1" fill="#17202b" />
+                      </g>
+                    </g>
+                    <rect class="gm-dist gm-anim" x="40" y="72" width="54" height="4" rx="2" fill="#FF6A00" />
+                    <circle class="gm-score gm-anim" cx="158" cy="75" r="3.5" fill="#FFB800" />
                     <rect x="42" y="98" width="20" height="7" rx="2" fill="#fff" opacity="0.92" />
                     <rect x="48.5" y="91.5" width="7" height="20" rx="2" fill="#fff" opacity="0.92" />
-                    <circle class="btn-a" cx="154" cy="94" r="6.5" fill="#FF6A00" />
+                    <circle class="btn-a gm-anim" cx="154" cy="94" r="6.5" fill="#FF6A00" />
                     <circle class="btn-b" cx="143" cy="108" r="6.5" fill="#fff" opacity="0.92" />
                     <path d="M32 66 L92 66 L62 142 L32 142 Z" fill="#fff" opacity="0.06" />
                   </g>
@@ -264,53 +335,75 @@ const rays = Array.from({ length: 14 }, (_, i) => {
 
               {h.kind === 'reading' && (
                 <>
-                  <ellipse cx="104" cy="178" rx="66" ry="8" fill="#000" opacity="0.6" filter="url(#h-soft)" />
-                  {/* A hardcover standing up, turned a little like the phone. */}
-                  <g transform="rotate(-8 104 104)">
-                    <rect class="mark" x="132" y="12" width="13" height="34" rx="2" fill="url(#h-chrome)" />
-                    {/* Back cover, then the block of pages showing along the top and the side */}
-                    <rect x="64" y="26" width="104" height="142" rx="8" fill="#9C3800" />
-                    <rect x="58" y="30" width="104" height="136" rx="4" fill="url(#h-leaves)" />
-                    <rect x="58" y="30" width="104" height="5" fill="#E7DFCF" />
-                    {/* First page, seen when the cover opens */}
-                    <rect x="50" y="38" width="104" height="136" rx="4" fill="#FBF8F2" />
-                    <g fill="none" stroke="#D3D3D3" stroke-width="5" stroke-linecap="round">
-                      <path d="M70 66 H134" />
-                      <path d="M70 82 H134" />
-                      <path d="M70 98 H134" />
-                      <path d="M70 114 H120" />
-                    </g>
-                    {/* Front cover: glossy orange, spine with chrome bands, black title label, chrome corners */}
-                    <g class="cover">
-                      <rect x="46" y="36" width="108" height="140" rx="8" fill="url(#h-cover)" />
-                      <rect x="46" y="36" width="108" height="70" rx="8" fill="url(#h-gloss)" opacity="0.7" />
-                      <rect x="46" y="36" width="16" height="140" rx="6" fill="url(#h-spine)" />
-                      <rect x="46" y="52" width="16" height="5" fill="url(#h-chrome)" />
-                      <rect x="46" y="156" width="16" height="5" fill="url(#h-chrome)" />
-                      <rect x="74" y="68" width="66" height="44" rx="7" fill="url(#h-black)" />
-                      <rect x="84" y="80" width="40" height="7" rx="3.5" fill="#FFFFFF" />
-                      <rect x="84" y="94" width="26" height="5" rx="2.5" fill="#FF8A3D" />
-                      <path d="M154 36 V58 L132 36 Z" fill="url(#h-chrome)" />
-                      <path d="M154 176 V154 L132 176 Z" fill="url(#h-chrome)" />
-                      <path d="M62 36 L100 36 L72 176 L62 176 Z" fill="#fff" opacity="0.08" />
-                    </g>
+                  <circle class="bk-glow bk-anim" cx="100" cy="102" r="86" fill="url(#h-glow)" />
+                  <ellipse cx="100" cy="172" rx="82" ry="8" fill="#000" opacity="0.35" filter="url(#h-soft)" />
+                  {/* An open book: the orange cover, two pages, the block of pages seen from the front */}
+                  <rect x="8" y="58" width="184" height="108" rx="11" fill="url(#h-cover)" />
+                  <rect x="8" y="58" width="184" height="54" rx="11" fill="url(#h-gloss)" opacity="0.6" />
+                  <rect x="16" y="150" width="168" height="12" rx="3" fill="url(#h-leaves)" />
+                  <rect x="18" y="54" width="82" height="100" rx="6" fill="#FBF8F2" />
+                  <rect x="100" y="54" width="82" height="100" rx="6" fill="#FBF8F2" />
+                  <g fill="none" stroke="#D3D3D3" stroke-width="4.4" stroke-linecap="round">
+                    <path d="M56 76 H88" /><path d="M56 89 H88" /><path d="M30 102 H88" /><path d="M30 115 H88" /><path d="M30 128 H74" />
+                    <path d="M112 76 H170" /><path d="M112 89 H170" /><path d="M112 102 H170" /><path d="M112 115 H170" /><path d="M112 128 H156" />
                   </g>
+                  {/* A drop cap opens the page, and a highlighter follows the reader line by line */}
+                  <text class="bk-cap" x="29" y="95" text-anchor="start">A</text>
+                  {[
+                    [56, 76, 32],
+                    [56, 89, 32],
+                    [30, 102, 58],
+                    [30, 115, 58],
+                    [30, 128, 44],
+                  ].map(([x, y, w], k) => (
+                    <rect class={`bk-mark bk-mark-${k} bk-anim`} x={x - 2} y={y - 5} width={w + 4} height="10" rx="5" fill="#FFB800" />
+                  ))}
+                  {/* Two pages turn from right to left, one just after the other. Each is the right page on the way over and
+                      the left page (cap and all, drawn back to front) once it has landed, so nothing jumps when the turn starts again. */}
+                  {['0s', '0.22s'].map((d) => (
+                    <g class="bk-flip bk-anim" style={`--d:${d}`}>
+                      <g class="bk-front">
+                        <rect x="100" y="54" width="82" height="100" rx="6" fill="#FBF8F2" />
+                        <g fill="none" stroke="#D3D3D3" stroke-width="4.4" stroke-linecap="round"><path d="M112 76 H170" /><path d="M112 89 H170" /><path d="M112 102 H170" /><path d="M112 115 H170" /><path d="M112 128 H156" /></g>
+                      </g>
+                      <g class="bk-back">
+                        <g transform="translate(200 0) scale(-1 1)">
+                          <rect x="18" y="54" width="82" height="100" rx="6" fill="#FBF8F2" />
+                          <g fill="none" stroke="#D3D3D3" stroke-width="4.4" stroke-linecap="round"><path d="M56 76 H88" /><path d="M56 89 H88" /><path d="M30 102 H88" /><path d="M30 115 H88" /><path d="M30 128 H74" /></g>
+                          <text class="bk-cap" x="29" y="95" text-anchor="start">A</text>
+                        </g>
+                      </g>
+                      <rect class="bk-shade" x="100" y="54" width="82" height="100" rx="6" fill="#2a1a08" />
+                    </g>
+                  ))}
+                  <path class="bk-ribbon bk-anim" d="M96 150 H104 V180 L100 174 L96 180 Z" fill="#FF6A00" />
+                  {/* Ideas rising off the page */}
+                  <path class="bk-spark bk-anim" d="M70 44 l2.8 -8 l2.8 8 l8 2.8 l-8 2.8 l-2.8 8 l-2.8 -8 l-8 -2.8 z" fill="#FF6A00" />
+                  <text class="bk-spark bk-spark-2 bk-anim bk-letter" x="132" y="48" fill="#17202b">?</text>
+                  <text class="bk-spark bk-spark-3 bk-anim bk-letter" x="98" y="36" fill="#FF6A00">a</text>
                 </>
               )}
             </svg>
+            {h.page && (
+              <span class="hobby-go" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
+              </span>
+            )}
           </div>
           <span class="hobby-name">{h.name}</span>
           <span class="hobby-note">{h.note}</span>
-          </button>
+          </Tag>
         </li>
-      ))
+        );
+      })
     }
   </ul>
 
   <!-- The chosen hobby's favourites. -->
+  {tabbed.length > 0 && (
   <div class="fav-stage">
     {
-      t.hobbies.map((h) => (
+      tabbed.map((h) => (
         <section
           class={`fav fav--${h.kind}`}
           role="tabpanel"
@@ -328,6 +421,7 @@ const rays = Array.from({ length: 14 }, (_, i) => {
       ))
     }
   </div>
+  )}
 </section>
 
 <style>
@@ -456,9 +550,7 @@ const rays = Array.from({ length: 14 }, (_, i) => {
   .petal,
   .prog,
   .knob,
-  .antenna,
-  .cover,
-  .flag {
+  .antenna {
     transform-box: fill-box;
   }
 
@@ -474,8 +566,37 @@ const rays = Array.from({ length: 14 }, (_, i) => {
     cursor: pointer;
   }
 
+  a.hobby-btn {
+    text-decoration: none;
+  }
+
   .hobby-btn:focus-visible {
     outline: none;
+  }
+
+  /* A tile that opens its own page wears a small arrow, so it reads as a link rather than a tab. */
+  .hobby-go {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: #0f0f11;
+    color: #fff;
+    box-shadow: 0 6px 14px -6px rgb(0 0 0 / 0.6);
+    transition:
+      transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.4),
+      background-color 0.2s ease;
+  }
+
+  .hobby-btn:hover .hobby-go,
+  .hobby-btn:focus-visible .hobby-go {
+    transform: translate(2px, -2px) scale(1.12);
+    background: var(--color-orange);
   }
 
   .hobby-btn:focus-visible .tile {
@@ -573,31 +694,129 @@ const rays = Array.from({ length: 14 }, (_, i) => {
     color: var(--color-muted);
   }
 
-  /* Music: headphones tilt to the beat, notes drift up. */
+  /* Music: the headphones nod to the beat, their lights pulse, sound rings out of both cups,
+     a small equaliser jumps between them and the notes keep floating up. Always playing. */
   .hp {
     transform-origin: 50% 100%;
-    transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+    animation: mu-nod 1.2s ease-in-out infinite;
+  }
+
+  @keyframes mu-nod {
+    0%,
+    100% {
+      transform: rotate(0deg) translateY(0);
+    }
+    25% {
+      transform: rotate(-4deg) translateY(-3px);
+    }
+    50% {
+      transform: rotate(0deg) translateY(0);
+    }
+    75% {
+      transform: rotate(4deg) translateY(-3px);
+    }
+  }
+
+  .mu-led {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: mu-led 0.6s ease-in-out infinite alternate;
+  }
+
+  @keyframes mu-led {
+    to {
+      transform: scale(1.5);
+      fill: #ffd2a8;
+    }
+  }
+
+  .mu-wave {
+    opacity: 0;
+    animation: mu-wave-l 1.5s ease-out infinite;
+    animation-delay: var(--d);
+  }
+
+  .mu-wave-r {
+    animation-name: mu-wave-r;
+  }
+
+  @keyframes mu-wave-l {
+    0% {
+      transform: translateX(6px);
+      opacity: 0;
+    }
+    20% {
+      opacity: 0.9;
+    }
+    100% {
+      transform: translateX(-12px);
+      opacity: 0;
+    }
+  }
+
+  @keyframes mu-wave-r {
+    0% {
+      transform: translateX(-6px);
+      opacity: 0;
+    }
+    20% {
+      opacity: 0.9;
+    }
+    100% {
+      transform: translateX(12px);
+      opacity: 0;
+    }
+  }
+
+  .mu-eq {
+    transform-box: fill-box;
+    transform-origin: 50% 100%;
+    transform: scaleY(0.3);
+    animation: mu-eq var(--T) ease-in-out infinite alternate;
+    animation-delay: var(--d);
+  }
+
+  @keyframes mu-eq {
+    from {
+      transform: scaleY(0.18);
+    }
+    to {
+      transform: scaleY(1);
+    }
   }
 
   .note {
+    transform-box: fill-box;
     transform-origin: center;
-    transition: transform 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: mu-float 2.8s ease-in-out infinite;
   }
 
-  .hobby--music:is(:hover, .is-active) .hp {
-    transform: rotate(-5deg) translateY(-2px);
+  .note-2 {
+    animation-delay: -1.4s;
   }
 
-  .hobby--music:is(:hover, .is-active) .note-1 {
-    transform: translate(-6px, -12px) rotate(-10deg);
+  @keyframes mu-float {
+    0% {
+      transform: translate(0, 22px) rotate(-12deg) scale(0.6);
+      opacity: 0;
+    }
+    25% {
+      opacity: 1;
+    }
+    50% {
+      transform: translate(-6px, 4px) rotate(8deg) scale(1);
+    }
+    80% {
+      opacity: 1;
+    }
+    100% {
+      transform: translate(4px, -14px) rotate(-6deg) scale(0.9);
+      opacity: 0;
+    }
   }
 
-  .hobby--music:is(:hover, .is-active) .note-2 {
-    transform: translate(8px, -16px) rotate(12deg);
-  }
-
-  /* Anime: a TV playing an anime opening. On hover it plays: the sun rays turn,
-     the title pops, sakura petals fall and the playback bar moves on. */
+  /* Anime: a TV playing an anime opening, always on: the sun rays turn, the title card pops every few seconds,
+     sakura petals fall, the antennas twitch and the playback bar keeps moving on (then starts again). */
   .ep {
     font-family: var(--font-sans);
     font-size: 6.5px;
@@ -612,56 +831,78 @@ const rays = Array.from({ length: 14 }, (_, i) => {
 
   .antenna {
     transform-origin: 50% 100%;
-    transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.6);
+    animation: tv-twitch 2.6s ease-in-out infinite;
+  }
+
+  .rays {
+    animation: spin 7s linear infinite;
+  }
+
+  .title {
+    animation: pop 4s cubic-bezier(0.2, 0.9, 0.3, 1.5) infinite;
+  }
+
+  .petal {
+    animation: fall 1.8s linear infinite;
+  }
+
+  .petal-2 {
+    animation-delay: 0.4s;
+  }
+
+  .petal-3 {
+    animation-delay: 0.9s;
+  }
+
+  .petal-4 {
+    animation-delay: 1.2s;
+  }
+
+  .petal-5 {
+    animation-delay: 0.6s;
   }
 
   .prog {
     transform-origin: 0% 50%;
-    transition: transform 2.4s linear;
+    animation: tv-prog 8s linear infinite;
   }
 
   .knob {
-    transition: transform 2.4s linear;
+    animation: tv-knob 8s linear infinite;
   }
 
-  .hobby--anime:is(:hover, .is-active) .antenna {
-    transform: rotate(-4deg);
+  @keyframes tv-twitch {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    40% {
+      transform: rotate(-5deg);
+    }
+    55% {
+      transform: rotate(3deg);
+    }
+    70% {
+      transform: rotate(0deg);
+    }
   }
 
-  .hobby--anime:is(:hover, .is-active) .rays {
-    animation: spin 7s linear infinite;
+  @keyframes tv-prog {
+    from {
+      transform: scaleX(0.08);
+    }
+    to {
+      transform: scaleX(1.87);
+    }
   }
 
-  .hobby--anime:is(:hover, .is-active) .title {
-    animation: pop 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.5);
-  }
-
-  .hobby--anime:is(:hover, .is-active) .petal {
-    animation: fall 1.8s linear infinite;
-  }
-
-  .hobby--anime:is(:hover, .is-active) .petal-2 {
-    animation-delay: 0.4s;
-  }
-
-  .hobby--anime:is(:hover, .is-active) .petal-3 {
-    animation-delay: 0.9s;
-  }
-
-  .hobby--anime:is(:hover, .is-active) .petal-4 {
-    animation-delay: 1.2s;
-  }
-
-  .hobby--anime:is(:hover, .is-active) .petal-5 {
-    animation-delay: 0.6s;
-  }
-
-  .hobby--anime:is(:hover, .is-active) .prog {
-    transform: scaleX(1.6);
-  }
-
-  .hobby--anime:is(:hover, .is-active) .knob {
-    transform: translateX(38px);
+  @keyframes tv-knob {
+    from {
+      transform: translateX(-57px);
+    }
+    to {
+      transform: translateX(54px);
+    }
   }
 
   @keyframes spin {
@@ -671,14 +912,13 @@ const rays = Array.from({ length: 14 }, (_, i) => {
   }
 
   @keyframes pop {
-    0% {
-      transform: scale(1);
-    }
-    45% {
-      transform: scale(1.14) rotate(-3deg);
-    }
+    0%,
+    16%,
     100% {
       transform: scale(1);
+    }
+    6% {
+      transform: scale(1.14) rotate(-3deg);
     }
   }
 
@@ -693,91 +933,546 @@ const rays = Array.from({ length: 14 }, (_, i) => {
     }
   }
 
-  /* Hiking: the flag waves, the sun climbs, the trail walks.
-     The flag turns around its own left edge, so it stays on the pole. */
-  .flag {
-    transform-origin: 0% 50%;
+  /* Science: an atom. Its electrons run round their orbits, the nucleus beats, the whole atom turns slowly.
+     Each electron is moved sideways and up and down by the same ease, a quarter of a turn apart: that draws the ellipse. */
+  .sci-atom {
+    transform-origin: 100px 100px;
+    animation: sci-spin 22s linear infinite;
   }
 
-  .sun {
-    transition: transform 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+  .sci-ex {
+    animation: sci-x calc(var(--T) / 2) cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+    animation-delay: var(--d);
   }
 
-  .trail {
-    transition: stroke-dashoffset 1.4s linear;
+  .sci-ey {
+    animation: sci-y calc(var(--T) / 2) cubic-bezier(0.37, 0, 0.63, 1) infinite alternate;
+    animation-delay: calc(var(--d) - var(--T) / 4);
   }
 
-  .hobby--hiking:is(:hover, .is-active) .flag {
-    animation: wave 0.55s ease-in-out infinite alternate;
+  .sci-nuc {
+    transform-origin: 100px 100px;
+    animation: sci-beat 1.2s ease-in-out infinite;
   }
 
-  .hobby--hiking:is(:hover, .is-active) .sun {
-    transform: translateY(-12px);
+  .sci-ring {
+    transform-origin: 100px 100px;
+    opacity: 0;
+    animation: sci-ring 2.4s ease-out infinite;
   }
 
-  .hobby--hiking:is(:hover, .is-active) .trail {
-    stroke-dashoffset: -44;
+  .sci-tw {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: sci-tw 1.8s ease-in-out infinite;
   }
 
-  @keyframes wave {
+  .sci-tw-2 {
+    animation-delay: -0.6s;
+  }
+
+  .sci-tw-3 {
+    animation-delay: -1.2s;
+  }
+
+  @keyframes sci-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes sci-x {
     from {
-      transform: skewY(-10deg) scaleX(0.9);
+      transform: translateX(-80px);
     }
     to {
-      transform: skewY(8deg) scaleX(1.05);
+      transform: translateX(80px);
     }
   }
 
-  /* Mobile games: the little hero jumps, the button gets pressed. */
-  .btn-a {
-    transform-origin: center;
-  }
-
-  .hobby--games:is(:hover, .is-active) .px-hero {
-    animation: jump 0.6s ease-out infinite;
-  }
-
-  .hobby--games:is(:hover, .is-active) .btn-a {
-    animation: press 0.6s ease-out infinite;
-  }
-
-  @keyframes jump {
-    0%,
-    100% {
-      transform: translateY(0);
+  @keyframes sci-y {
+    from {
+      transform: translateY(-29px);
     }
-    45% {
-      transform: translateY(-18px);
+    to {
+      transform: translateY(29px);
     }
   }
 
-  @keyframes press {
+  @keyframes sci-beat {
     0%,
     100% {
       transform: scale(1);
     }
-    20% {
-      transform: scale(0.72);
+    50% {
+      transform: scale(1.14);
     }
   }
 
-  /* Reading: the cover swings open on its spine and the bookmark pops up. */
-  .cover {
+  @keyframes sci-ring {
+    0% {
+      transform: scale(0.8);
+      opacity: 0.9;
+    }
+    100% {
+      transform: scale(3.3);
+      opacity: 0;
+    }
+  }
+
+  @keyframes sci-tw {
+    0%,
+    100% {
+      transform: scale(0.2) rotate(0deg);
+      opacity: 0;
+    }
+    50% {
+      transform: scale(1) rotate(90deg);
+      opacity: 1;
+    }
+  }
+
+  /* Mobile games: an endless runner. One lap is 2.4s: the spike slides in, the hero jumps it (the A button gets
+     pressed), grabs the coin on the way down and lands with a squash; ground, clouds and the distance bar keep moving.
+     Always playing. */
+  .gm-anim {
+    --T: 2.4s;
+    transform-box: fill-box;
+    animation-duration: var(--T);
+    animation-iteration-count: infinite;
+    animation-delay: -0.9s;
+  }
+
+  .px-hero {
+    transform-origin: 50% 100%;
+    animation-name: gm-hero;
+    animation-timing-function: linear;
+  }
+
+  @keyframes gm-hero {
+    0%,
+    40% {
+      transform: translateY(0) scale(1, 1);
+      animation-timing-function: cubic-bezier(0.2, 0.7, 0.3, 1);
+    }
+    58% {
+      transform: translateY(-27px) scale(0.94, 1.08);
+      animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
+    }
+    74% {
+      transform: translateY(0) scale(1.18, 0.78);
+    }
+    80%,
+    100% {
+      transform: translateY(0) scale(1, 1);
+    }
+  }
+
+  .gm-spike {
+    animation-name: gm-slide;
+    animation-timing-function: linear;
+  }
+
+  @keyframes gm-slide {
+    to {
+      transform: translateX(-150px);
+    }
+  }
+
+  .gm-coin {
+    animation-name: gm-coin;
+    animation-timing-function: linear;
+  }
+
+  @keyframes gm-coin {
+    0% {
+      transform: translateX(0) scale(1);
+      opacity: 1;
+    }
+    58% {
+      transform: translateX(-87px) scale(1);
+      opacity: 1;
+    }
+    64% {
+      transform: translateX(-87px) scale(1.9);
+      opacity: 0;
+    }
+    100% {
+      transform: translateX(-87px) scale(1);
+      opacity: 0;
+    }
+  }
+
+  .gm-spark {
+    transform-origin: center;
+    opacity: 0;
+    animation-name: gm-spark;
+  }
+
+  @keyframes gm-spark {
+    0%,
+    56% {
+      transform: scale(0.2) rotate(0deg);
+      opacity: 0;
+    }
+    62% {
+      transform: scale(1) rotate(45deg);
+      opacity: 1;
+    }
+    74%,
+    100% {
+      transform: scale(0.3) rotate(90deg);
+      opacity: 0;
+    }
+  }
+
+  .gm-dashes {
+    --T: 0.384s;
+    animation-name: gm-ground;
+    animation-timing-function: linear;
+    animation-delay: 0s;
+  }
+
+  @keyframes gm-ground {
+    to {
+      transform: translateX(-24px);
+    }
+  }
+
+  .gm-cloud {
+    --T: 4.8s;
+    animation-name: gm-cloud;
+    animation-timing-function: linear;
+  }
+
+  .gm-cloud-2 {
+    --T: 7.2s;
+  }
+
+  @keyframes gm-cloud {
+    to {
+      transform: translateX(-230px);
+    }
+  }
+
+  .gm-dist {
     transform-origin: 0% 50%;
-    transition: transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+    animation-name: gm-dist;
+    animation-timing-function: linear;
+    --T: 7.2s;
   }
 
-  .mark {
-    transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.6);
+  @keyframes gm-dist {
+    from {
+      transform: scaleX(0.05);
+    }
+    to {
+      transform: scaleX(1);
+    }
   }
 
-  .hobby--reading:is(:hover, .is-active) .cover {
-    transform: scaleX(0.42) skewY(-7deg);
+  .gm-score {
+    transform-origin: center;
+    animation-name: gm-score;
   }
 
-  .hobby--reading:is(:hover, .is-active) .mark {
-    transform: translateY(-10px);
-    transition-delay: 0.15s;
+  @keyframes gm-score {
+    0%,
+    62%,
+    80%,
+    100% {
+      transform: scale(1);
+    }
+    68% {
+      transform: scale(1.8);
+    }
+  }
+
+  .btn-a {
+    transform-origin: center;
+    animation-name: gm-press;
+  }
+
+  @keyframes gm-press {
+    0%,
+    36%,
+    50%,
+    100% {
+      transform: scale(1);
+    }
+    42% {
+      transform: scale(0.7);
+    }
+  }
+
+  /* Reading: an open book. Its pages turn over one after another, a bookmark sways, ideas rise off the page. */
+  /* One lap is 4s and never stops: a highlighter reads the left page line by line, then the page turns
+     (two sheets, one just behind the other) and the next page lies there, ready to be read. */
+  .bk-cap {
+    font-family: var(--font-display);
+    font-size: 30px;
+    font-weight: 800;
+    fill: #FF6A00;
+  }
+
+  .bk-mark {
+    transform-box: fill-box;
+    transform-origin: 0% 50%;
+    mix-blend-mode: multiply;
+    animation-duration: 4s;
+    animation-timing-function: ease-out;
+    animation-iteration-count: infinite;
+  }
+
+  .bk-mark-0 {
+    animation-name: bk-mark-0;
+  }
+
+  @keyframes bk-mark-0 {
+    0%,
+    10% {
+      transform: scaleX(0);
+      opacity: 0.55;
+    }
+    18%,
+    60% {
+      transform: scaleX(1);
+      opacity: 0.55;
+    }
+    66%,
+    100% {
+      transform: scaleX(1);
+      opacity: 0;
+    }
+  }
+
+  .bk-mark-1 {
+    animation-name: bk-mark-1;
+  }
+
+  @keyframes bk-mark-1 {
+    0%,
+    19% {
+      transform: scaleX(0);
+      opacity: 0.55;
+    }
+    27%,
+    60% {
+      transform: scaleX(1);
+      opacity: 0.55;
+    }
+    66%,
+    100% {
+      transform: scaleX(1);
+      opacity: 0;
+    }
+  }
+
+  .bk-mark-2 {
+    animation-name: bk-mark-2;
+  }
+
+  @keyframes bk-mark-2 {
+    0%,
+    28% {
+      transform: scaleX(0);
+      opacity: 0.55;
+    }
+    36%,
+    60% {
+      transform: scaleX(1);
+      opacity: 0.55;
+    }
+    66%,
+    100% {
+      transform: scaleX(1);
+      opacity: 0;
+    }
+  }
+
+  .bk-mark-3 {
+    animation-name: bk-mark-3;
+  }
+
+  @keyframes bk-mark-3 {
+    0%,
+    37% {
+      transform: scaleX(0);
+      opacity: 0.55;
+    }
+    45%,
+    60% {
+      transform: scaleX(1);
+      opacity: 0.55;
+    }
+    66%,
+    100% {
+      transform: scaleX(1);
+      opacity: 0;
+    }
+  }
+
+  .bk-mark-4 {
+    animation-name: bk-mark-4;
+  }
+
+  @keyframes bk-mark-4 {
+    0%,
+    46% {
+      transform: scaleX(0);
+      opacity: 0.55;
+    }
+    54%,
+    60% {
+      transform: scaleX(1);
+      opacity: 0.55;
+    }
+    66%,
+    100% {
+      transform: scaleX(1);
+      opacity: 0;
+    }
+  }
+
+  .bk-flip {
+    transform-box: view-box;
+    transform-origin: 100px 100px;
+    animation: bk-turn 4s ease-in-out infinite;
+    animation-delay: var(--d);
+  }
+
+  .bk-front {
+    animation: bk-front 4s steps(1, end) infinite;
+    animation-delay: var(--d);
+  }
+
+  .bk-back {
+    opacity: 0;
+    animation: bk-back 4s steps(1, end) infinite;
+    animation-delay: var(--d);
+  }
+
+  /* The turning sheet darkens a little in the middle of its turn. */
+  .bk-shade {
+    opacity: 0;
+    animation: bk-shade 4s ease-in-out infinite;
+    animation-delay: var(--d);
+  }
+
+  @keyframes bk-turn {
+    0%,
+    64% {
+      transform: scaleX(1) skewY(0);
+    }
+    72% {
+      transform: scaleX(0.03) skewY(-6deg);
+    }
+    80%,
+    100% {
+      transform: scaleX(-1) skewY(0);
+    }
+  }
+
+  @keyframes bk-front {
+    0% {
+      opacity: 1;
+    }
+    72% {
+      opacity: 0;
+    }
+  }
+
+  @keyframes bk-back {
+    0% {
+      opacity: 0;
+    }
+    72% {
+      opacity: 1;
+    }
+  }
+
+  @keyframes bk-shade {
+    0%,
+    64%,
+    80%,
+    100% {
+      opacity: 0;
+    }
+    72% {
+      opacity: 0.25;
+    }
+  }
+
+  .bk-letter {
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 800;
+  }
+
+  .bk-ribbon {
+    transform-box: view-box;
+    transform-origin: 100px 150px;
+    animation: bk-sway 1.8s ease-in-out infinite alternate;
+  }
+
+  .bk-glow {
+    transform-box: view-box;
+    transform-origin: 100px 102px;
+    animation: bk-glow 2.4s ease-in-out infinite alternate;
+  }
+
+  .bk-spark {
+    transform-box: fill-box;
+    transform-origin: center;
+    opacity: 0;
+    animation: bk-rise 2.4s ease-out infinite;
+  }
+
+  .bk-spark-2 {
+    animation-delay: -0.8s;
+  }
+
+  .bk-spark-3 {
+    animation-delay: -1.6s;
+  }
+
+  @keyframes bk-sway {
+    from {
+      transform: rotate(-5deg);
+    }
+    to {
+      transform: rotate(5deg);
+    }
+  }
+
+  @keyframes bk-glow {
+    from {
+      transform: scale(0.9);
+      opacity: 0.55;
+    }
+    to {
+      transform: scale(1.06);
+      opacity: 1;
+    }
+  }
+
+  @keyframes bk-rise {
+    0% {
+      transform: translateY(18px) scale(0.2) rotate(0deg);
+      opacity: 0;
+    }
+    35% {
+      opacity: 1;
+    }
+    100% {
+      transform: translateY(-10px) scale(1) rotate(120deg);
+      opacity: 0;
+    }
+  }
+  /* Tiles that are not on screen stand still: five always-on animations should cost nothing while you are
+     looking at another section (the script below switches `is-off` on and off). */
+  .hobby.is-off :is(.icon, .icon *) {
+    animation-play-state: paused !important;
   }
 </style>
 
@@ -806,5 +1501,16 @@ const rays = Array.from({ length: 14 }, (_, i) => {
         e.preventDefault();
       });
     });
+  }
+
+  // Animate only the tiles that are in view.
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) e.target.classList.toggle('is-off', !e.isIntersecting);
+      },
+      { rootMargin: '80px' },
+    );
+    document.querySelectorAll('.hobbies > li').forEach((li) => io.observe(li));
   }
 </script>

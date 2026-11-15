@@ -1,13 +1,12 @@
 ---
 /**
  * The first screen: a soft hello.
- * Left: who I am, the name in letters that drift in, a hand-drawn orange underline.
+ * Left: who I am and the name, with three thin layers under it.
  * Right: three rounded layers of a backend (API, jobs, data) breathing gently in a warm glow,
  * with the tools I use floating around them. Everything leans a little toward the pointer.
  */
 import Controls from './Controls.astro';
 import Logo from './Logo.astro';
-import Slab from './Slab.astro';
 import { localePath, type Content, type Locale } from '../i18n';
 
 interface Props {
@@ -17,22 +16,31 @@ interface Props {
 
 const { t, locale } = Astro.props;
 
-// Each letter of the name shades from ink toward orange, so the name glows warmer at its end.
-// By day only the last letters warm up (ink and orange make brown in between); at night the fade is longer.
-const letters = Array.from(t.hero.name);
-const step = (i: number) => i / Math.max(letters.length - 1, 1);
-const tintDay = (i: number) => Math.round(Math.pow(step(i), 3) * 92);
-const tintNight = (i: number) => Math.round(Math.pow(step(i), 1.7) * 88);
 
-// The three layers on the right: [material, label, y].
-const S = 200;
-const layers = [
-  { material: 'ceramic' as const, label: 'DB', y: 150 },
-  { material: 'glass' as const, label: 'JOBS', y: 75 },
-  { material: 'orange' as const, label: 'API', y: 0 },
-];
-const tools = ['Node.js', 'PostgreSQL', 'Fastify', 'WebSocket'];
+const [roleTitle, roleCity] = t.hero.role.split(' · ');
+
+// Top layer: the interface. Middle: the API. Bottom: the data and the tooling around it.
+const techs = {
+  ui: ['HTML5', 'CSS3', 'JavaScript', 'TypeScript', 'React', 'Next.js', 'Tailwind CSS', 'Responsive Design'],
+  api: ['Node.js', 'Express.js', 'REST API', 'JWT', 'OAuth 2.0', 'Vitest', 'Playwright'],
+  data: ['PostgreSQL', 'SQL', 'Docker', 'Fedora Linux', 'Cloudflare', 'Git', 'GitHub', 'CI/CD'],
+};
 ---
+
+<div class="dock" data-dock>
+  <a href={localePath(locale, '/')} class="brand" aria-label={t.hero.name}>
+    <Logo size={36} intro />
+    <span class="logo-word">{t.hero.name}</span>
+  </a>
+  <nav aria-label={t.nav.label} class="hero-nav">
+    <ul>
+      <li><a href="#work">{t.nav.work}</a></li>
+      <li class="hide-md"><a href="#outside">{t.nav.outside}</a></li>
+      <li><a href="#contact">{t.nav.contact}</a></li>
+    </ul>
+  </nav>
+  <Controls locale={locale} path="/" docked />
+</div>
 
 <header class="hero">
   <div class="hero-glow" aria-hidden="true">
@@ -41,46 +49,31 @@ const tools = ['Node.js', 'PostgreSQL', 'Fastify', 'WebSocket'];
     <span class="glow glow--lilac"></span>
   </div>
 
-  <div class="wrap hero-bar">
-    <a href={localePath(locale, '/')} class="brand" aria-label={t.hero.name}>
-      <Logo size={40} intro />
-      <span class="logo-word">{t.hero.name}</span>
-    </a>
-    <div class="hero-right">
-      <nav aria-label={t.nav.label} class="hero-nav">
-        <ul>
-          <li><a href="#work">{t.nav.work}</a></li>
-          <li class="hide-md"><a href="#outside">{t.nav.outside}</a></li>
-          <li><a href="#contact">{t.nav.contact}</a></li>
-        </ul>
-      </nav>
-      <Controls locale={locale} path="/" />
-    </div>
-  </div>
-
+  <div class="hero-spacer" aria-hidden="true"></div>
   <div class="wrap hero-body">
     <div class="hero-copy">
-      <p class="hero-pill" data-hero-in>
-        <span class="pill-dot" aria-hidden="true"></span>
-        {t.hero.role}
-      </p>
-
       <h1 class="hero-title">
-        <span class="hero-hi" data-hero-in>{t.hero.greeting}</span>
-        <span class="sr-only">{t.hero.name}</span>
-        <span class="hero-name" data-hero-name data-name={t.hero.name} aria-hidden="true">
-          {
-            letters.map((ch, i) => (
-              <span class="ch" aria-hidden="true" style={`--tint:${tintDay(i)}%;--tint-night:${tintNight(i)}%`}>
-                {ch}
-              </span>
-            ))
-          }
-          <svg class="swoosh" viewBox="0 0 400 22" aria-hidden="true">
-            <path data-swoosh d="M6 16 C 90 5, 220 3, 394 11" pathLength="1"></path>
+        <span class="hero-hi" data-hero-in>
+          <svg class="hi-mark" width="28" height="18" viewBox="0 0 28 18" aria-hidden="true">
+            <polygon points="0,7 14,14 14,18 0,11" fill="#c94d00"></polygon>
+            <polygon points="14,14 28,7 28,11 14,18" fill="#e85f00"></polygon>
+            <polygon points="14,0 28,7 14,14 0,7" fill="#ff9a3d"></polygon>
           </svg>
+          {t.hero.greeting}
+          <span class="hi-rule" aria-hidden="true"></span>
+        </span>
+        <span class="sr-only">{t.hero.name}</span>
+        <span class="hero-name" aria-hidden="true">
+          {t.hero.name}
         </span>
       </h1>
+
+      <!-- The role and the city, set apart by a small rhombus (the shape of every layer on the right). -->
+      <p class="hero-role" data-hero-in>
+        <span>{roleTitle}</span>
+        <svg class="role-gem" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0 10 5 5 10 0 5Z"></path></svg>
+        <span>{roleCity}</span>
+      </p>
 
       <p class="hero-intro" data-hero-in>{t.hero.intro}</p>
       <div class="hero-ctas" data-hero-in>
@@ -94,31 +87,54 @@ const tools = ['Node.js', 'PostgreSQL', 'Fastify', 'WebSocket'];
       </div>
     </div>
 
-    <div class="hero-art" aria-hidden="true" data-hero-art>
-      <svg class="art-stack" viewBox="-30 -20 410 400">
-        <ellipse class="art-ground" cx="173" cy="352" rx="150" ry="18"></ellipse>
-        {
-          layers.map((l, i) => (
-            <g transform={`translate(0 ${l.y})`}>
-              <g data-layer>
-                <g class={`float float-${i}`}>
-                  <Slab material={l.material} size={S} depth={18} label={l.label} labelSize={0.15} />
-                </g>
-              </g>
-            </g>
-          ))
-        }
+    <div class="hero-art" aria-hidden="true" data-hero-art data-techs={JSON.stringify(techs)}>
+      <svg class="art-stack" viewBox="0 0 320 470">
+        <defs>
+          <linearGradient id="hero-orTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb066"></stop><stop offset="1" stop-color="#ff6a00"></stop></linearGradient>
+          <linearGradient id="hero-glTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2f8ff"></stop><stop offset="1" stop-color="#bcd5fb"></stop></linearGradient>
+          <linearGradient id="hero-ceTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf8"></stop><stop offset="1" stop-color="#ebe4d6"></stop></linearGradient>
+          <radialGradient id="hero-shadow"><stop offset="0" stop-color="#1a1208" stop-opacity="0.22"></stop><stop offset="1" stop-color="#1a1208" stop-opacity="0"></stop></radialGradient>
+          <clipPath id="hero-topclip"><polygon points="160,16 300,86 160,156 20,86"></polygon></clipPath>
+          <g id="hero-orange" stroke-linejoin="round" stroke-width="16">
+            <polygon points="20,86 160,156 160,186 20,116" fill="#c94d00" stroke="#c94d00"></polygon>
+            <polygon points="160,156 300,86 300,116 160,186" fill="#e85f00" stroke="#e85f00"></polygon>
+            <polygon points="160,16 300,86 160,156 20,86" fill="url(#hero-orTop)" stroke="#ff8a2e"></polygon>
+          </g>
+          <g id="hero-glass" stroke-linejoin="round" stroke-width="16">
+            <polygon points="20,86 160,156 160,186 20,116" fill="#a3beeb" stroke="#a3beeb"></polygon>
+            <polygon points="160,156 300,86 300,116 160,186" fill="#bad0f2" stroke="#bad0f2"></polygon>
+            <polygon points="160,16 300,86 160,156 20,86" fill="url(#hero-glTop)" stroke="#d6e5fc"></polygon>
+          </g>
+          <g id="hero-ceramic" stroke-linejoin="round" stroke-width="16">
+            <polygon points="20,86 160,156 160,186 20,116" fill="#d2c9b8" stroke="#d2c9b8"></polygon>
+            <polygon points="160,156 300,86 300,116 160,186" fill="#e3dccd" stroke="#e3dccd"></polygon>
+            <polygon points="160,16 300,86 160,156 20,86" fill="url(#hero-ceTop)" stroke="#f4efe5"></polygon>
+          </g>
+        </defs>
+        <ellipse class="art-ground" cx="160" cy="456" rx="150" ry="16"></ellipse>
+        <g transform="translate(0 260)"><g data-layer><g class="float float-0">
+<use href="#hero-ceramic"></use>
+<text transform="translate(160 86) matrix(0.894 0.447 -0.894 0.447 0 0)" text-anchor="middle" dominant-baseline="middle" style="font-family:var(--font-display);font-weight:800" font-size="29" fill="#8a7f6c" fill-opacity="1">DB</text>
+</g></g></g>
+        <ellipse cx="160" cy="342" rx="150" ry="34" fill="url(#hero-shadow)"></ellipse>
+        <g transform="translate(0 130)"><g data-layer><g class="float float-1">
+<use href="#hero-glass"></use>
+<polyline points="20,86 160,16 300,86" fill="none" stroke="#fff" stroke-width="3" stroke-opacity="0.9"></polyline>
+<text transform="translate(160 86) matrix(0.894 0.447 -0.894 0.447 0 0)" text-anchor="middle" dominant-baseline="middle" style="font-family:var(--font-display);font-weight:800" font-size="29" fill="#2c4a7c" fill-opacity="0.7">API</text>
+<g clip-path="url(#hero-topclip)">
+<polygon points="120,0 150,0 70,170 40,170" fill="#fff" opacity="0.22"></polygon>
+</g>
+</g></g></g>
+        <ellipse cx="160" cy="212" rx="150" ry="34" fill="url(#hero-shadow)"></ellipse>
+        <g transform="translate(0 0)"><g data-layer><g class="float float-2">
+<use href="#hero-orange"></use>
+<text transform="translate(160 86) matrix(0.894 0.447 -0.894 0.447 0 0)" text-anchor="middle" dominant-baseline="middle" style="font-family:var(--font-display);font-weight:800" font-size="29" fill="#fff" fill-opacity="0.96">UI</text>
+<g clip-path="url(#hero-topclip)">
+<polygon points="120,0 150,0 70,170 40,170" fill="#fff" opacity="0.22"></polygon>
+</g>
+</g></g></g>
       </svg>
-
-      {
-        tools.map((tool, i) => (
-          <span class={`tool tool-${i}`} data-depth={[1.2, 0.7, 1.5, 0.9][i]}>
-            <span class="tool-dot" />
-            {tool}
-          </span>
-        ))
-      }
-      <svg class="art-sphere" data-depth="1.8" viewBox="0 0 130 130">
+      <svg class="art-sphere" viewBox="0 0 130 130">
         <circle cx="65" cy="65" r="62" fill="url(#m-sph)"></circle>
         <circle cx="65" cy="65" r="62" fill="#000" filter="url(#m-grain)" opacity="0.35"></circle>
       </svg>
@@ -134,6 +150,16 @@ const tools = ['Node.js', 'PostgreSQL', 'Fastify', 'WebSocket'];
     min-height: min(100svh, 940px);
     overflow: hidden;
     isolation: isolate;
+    /* Day: warm paper at the top that settles into the page white. */
+    background: linear-gradient(180deg, #fff4e8 0%, #fffaf5 45%, var(--color-paper) 100%);
+  }
+
+  /* Night: a deep warm black with a low ember glow behind the layers and a soft vignette. */
+  :global(html[data-theme='dark']) .hero {
+    background:
+      radial-gradient(ellipse 55% 60% at 74% 46%, rgb(255 106 0 / 0.2), transparent 70%),
+      radial-gradient(ellipse 40% 45% at 12% 90%, rgb(60 90 140 / 0.14), transparent 70%),
+      linear-gradient(180deg, #17110d 0%, #101012 60%, var(--color-paper) 100%);
   }
 
   /* ---------- Soft light behind everything ---------- */
@@ -144,11 +170,27 @@ const tools = ['Node.js', 'PostgreSQL', 'Fastify', 'WebSocket'];
     pointer-events: none;
   }
 
+  /* A faint dot grid that fades toward the edges (day only). */
+  .hero-glow::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(rgb(150 80 10 / 0.45) 1.2px, transparent 1.7px);
+    background-size: 26px 26px;
+    -webkit-mask-image: radial-gradient(ellipse 80% 75% at 68% 45%, #000 0%, transparent 80%);
+    mask-image: radial-gradient(ellipse 80% 75% at 68% 45%, #000 0%, transparent 80%);
+  }
+
+  :global(html[data-theme='dark']) .hero-glow::after {
+    background-image: radial-gradient(rgb(255 255 255 / 0.14) 1px, transparent 1.3px);
+  }
+
   .glow {
     position: absolute;
     border-radius: 50%;
-    filter: blur(70px);
-    opacity: 0.75;
+    /* The radial gradients already fade out softly; a blur filter on these big shapes made scrolling stutter. */
+    opacity: 0.9;
+    will-change: transform;
     animation: drift 18s ease-in-out infinite alternate;
   }
 
@@ -157,7 +199,7 @@ const tools = ['Node.js', 'PostgreSQL', 'Fastify', 'WebSocket'];
     height: 46vw;
     right: -6vw;
     top: 4%;
-    background: radial-gradient(circle, #ffc9a1 0%, #ffe3cf 45%, transparent 70%);
+    background: radial-gradient(circle, #ffb67a 0%, #ffd8b8 45%, transparent 70%);
   }
 
   .glow--cool {
@@ -204,20 +246,14 @@ const tools = ['Node.js', 'PostgreSQL', 'Fastify', 'WebSocket'];
   }
 
   /* ---------- Top bar ---------- */
-  .hero-bar {
-    position: relative;
-    z-index: 3;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding-top: 22px;
+  .hero-spacer {
+    height: 76px;
   }
 
-  .hero-right {
+  .hero-nav {
+    flex: 1;
     display: flex;
-    align-items: center;
-    gap: 10px;
+    justify-content: center;
   }
 
   .brand {
@@ -234,7 +270,7 @@ const tools = ['Node.js', 'PostgreSQL', 'Fastify', 'WebSocket'];
   .hero-nav ul {
     display: flex;
     gap: 2px;
-    margin: 0 6px 0 0;
+    margin: 0;
     padding: 0;
     list-style: none;
   }
@@ -266,6 +302,10 @@ const tools = ['Node.js', 'PostgreSQL', 'Fastify', 'WebSocket'];
     .hero-nav {
       display: none;
     }
+
+    .dock {
+      justify-content: space-between;
+    }
   }
 
   @media (max-width: 400px) {
@@ -295,59 +335,44 @@ const tools = ['Node.js', 'PostgreSQL', 'Fastify', 'WebSocket'];
     container-type: inline-size;
   }
 
-  .hero-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0;
-    padding: 8px 16px 8px 12px;
-    border-radius: 999px;
-    border: 1px solid var(--color-line);
-    background: color-mix(in srgb, var(--color-paper) 70%, transparent);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
-    font-size: 14px;
-    font-weight: 600;
-  }
-
-  .pill-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--color-orange);
-    box-shadow: 0 0 0 4px rgb(255 106 0 / 0.18);
-    animation: pulse 2.4s ease-in-out infinite;
-  }
-
-  @keyframes pulse {
-    50% {
-      box-shadow: 0 0 0 8px rgb(255 106 0 / 0.05);
-    }
-  }
-
   .hero-title {
-    margin: 26px 0 0;
+    margin: 0;
     font-family: var(--font-display);
     line-height: 1;
   }
 
+  /* A small orange layer, the greeting, and a hairline that fades out. */
   .hero-hi {
-    display: block;
-    font-size: clamp(1.6rem, 3vw, 2.6rem);
-    font-weight: 500;
-    letter-spacing: -0.02em;
-    color: var(--color-muted);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--color-ink);
+  }
+
+  .hi-mark {
+    flex-shrink: 0;
+    filter: drop-shadow(0 4px 5px rgb(255 106 0 / 0.35));
+  }
+
+  .hi-rule {
+    flex: 0 0 clamp(80px, 12cqi, 140px);
+    height: 1px;
+    background: linear-gradient(90deg, color-mix(in srgb, var(--color-ink) 35%, transparent), transparent);
   }
 
   .hero-name {
     position: relative;
     display: inline-block;
-    margin-top: 10px;
-    padding-bottom: 0.16em;
+    margin-top: 14px;
+    padding-bottom: 0;
     /* Sized by its own column (cqi), so the name always ends before the layers start. */
     font-size: min(13.6vw, 6.4rem);
-    font-size: min(15.4cqi, 8rem);
-    font-weight: 700;
+    font-size: min(16.5cqi, 8.6rem);
+    font-family: var(--font-sans);
+    font-weight: 800;
     letter-spacing: -0.045em;
     white-space: nowrap;
   }
@@ -355,39 +380,56 @@ const tools = ['Node.js', 'PostgreSQL', 'Fastify', 'WebSocket'];
   /* Cyrillic letters (Ж, Д) run wider, so the Mongolian name is a touch smaller. */
   :global(html[lang='mn']) .hero-name {
     font-size: min(12.2vw, 5.6rem);
-    font-size: min(13.8cqi, 7.2rem);
+    font-size: min(15.2cqi, 8rem);
     letter-spacing: -0.03em;
   }
 
-  .ch {
-    display: inline-block;
-    color: color-mix(in oklab, var(--color-ink) calc(100% - var(--tint)), var(--color-orange));
-    will-change: transform;
+  /* A bright glint crosses the letters now and then, like light over glass. */
+  .hero-name {
+    color: transparent;
+    background-image: linear-gradient(105deg, var(--color-ink) 0 42%, #ff8a3d 49%, #fff3e6 50%, #ff8a3d 51%, var(--color-ink) 58% 100%);
+    background-size: 280% 100%;
+    background-position: 130% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    animation: glint 7s ease-in-out 1.6s infinite;
   }
 
-  :global(html[data-theme='dark']) .ch {
-    color: color-mix(in oklab, var(--color-ink) calc(100% - var(--tint-night)), var(--color-orange));
+  @keyframes glint {
+    0% {
+      background-position: 130% 0;
+    }
+    22%,
+    100% {
+      background-position: -30% 0;
+    }
   }
 
-  .swoosh {
-    position: absolute;
-    left: 2%;
-    bottom: -0.04em;
-    width: 96%;
-    height: auto;
-    overflow: visible;
+  .hero-role {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 22px 0 0;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--color-ink);
   }
 
-  .swoosh path {
-    fill: none;
-    stroke: var(--color-orange);
-    stroke-width: 4;
-    stroke-linecap: round;
-    opacity: 0.9;
+  .hero-role span:last-child {
+    color: var(--color-muted);
+  }
+
+  .role-gem {
+    flex-shrink: 0;
+    fill: var(--color-orange);
+    filter: drop-shadow(0 2px 3px rgb(255 106 0 / 0.5));
   }
 
   .hero-intro {
-    margin: 30px 0 0;
+    margin: 18px 0 0;
     max-width: 36ch;
     font-size: clamp(1.1rem, 1.6vw, 1.35rem);
     line-height: 1.55;
@@ -401,14 +443,49 @@ const tools = ['Node.js', 'PostgreSQL', 'Fastify', 'WebSocket'];
     margin-top: 34px;
   }
 
-  .btn--soft {
-    border: 1px solid var(--color-line);
-    background: color-mix(in srgb, var(--color-paper) 70%, transparent);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+  .hero-ctas {
+    gap: 14px;
   }
 
-  .btn--soft:hover {
+  .hero-ctas .btn {
+    min-height: 56px;
+  }
+
+  .hero-ctas .btn--orange {
+    gap: 18px;
+    padding: 0 8px 0 28px;
+    background: var(--color-ink);
+    color: var(--color-paper);
+    box-shadow: none;
+  }
+
+  .hero-ctas .btn--orange:hover {
+    background: var(--color-ink);
+    transform: translateY(-2px);
+  }
+
+  .hero-ctas .btn--orange svg {
+    box-sizing: content-box;
+    width: 18px;
+    height: 18px;
+    padding: 11px;
+    border-radius: 50%;
+    background: var(--color-orange);
+    color: #000;
+    transition: transform 0.3s ease;
+  }
+
+  .hero-ctas .btn--orange:hover svg {
+    transform: translateY(3px);
+  }
+
+  .hero-ctas .btn--soft {
+    padding: 0 30px;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 22%, transparent);
+    background: transparent;
+  }
+
+  .hero-ctas .btn--soft:hover {
     background: var(--color-surface);
     transform: translateY(-2px);
   }
@@ -416,7 +493,7 @@ const tools = ['Node.js', 'PostgreSQL', 'Fastify', 'WebSocket'];
   /* ---------- The layers on the right ---------- */
   .hero-art {
     position: relative;
-    width: min(100%, 520px);
+    width: min(100%, 360px);
     margin-inline: auto;
   }
 
@@ -427,14 +504,28 @@ const tools = ['Node.js', 'PostgreSQL', 'Fastify', 'WebSocket'];
     overflow: visible;
   }
 
+  /* Day: a pale spotlight disc under the stack. */
+  .hero-art::before {
+    content: '';
+    position: absolute;
+    inset: 2% -14% 0;
+    z-index: -1;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(255 255 255 / 0.95), rgb(255 205 160 / 0.35) 62%, transparent);
+    pointer-events: none;
+  }
+
+  :global(html[data-theme='dark']) .hero-art::before {
+    background: radial-gradient(closest-side, rgb(255 122 26 / 0.28), rgb(255 122 26 / 0.08) 62%, transparent);
+  }
+
   .art-ground {
-    fill: #000;
-    opacity: 0.12;
-    filter: url(#m-blur);
+    fill: url(#s-shadow);
+    opacity: 0.8;
   }
 
   :global(html[data-theme='dark']) .art-ground {
-    opacity: 0.5;
+    opacity: 1;
   }
 
   /* Each layer breathes up and down on its own beat. */
@@ -460,67 +551,83 @@ const tools = ['Node.js', 'PostgreSQL', 'Fastify', 'WebSocket'];
     }
   }
 
-  .tool {
+  :global(.tool) {
     position: absolute;
     display: inline-flex;
     align-items: center;
     gap: 8px;
     padding: 9px 14px;
     border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 0.7);
-    background: rgb(255 255 255 / 0.62);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 18px 36px -18px rgb(0 0 0 / 0.35);
+    border: 1px solid rgb(120 70 20 / 0.1);
+    background: rgb(255 255 255 / 0.92);
+    box-shadow: 0 14px 30px -14px rgb(120 60 0 / 0.38), inset 0 1px 0 #fff;
     font-size: 13px;
     font-weight: 600;
     color: #111;
     white-space: nowrap;
   }
 
-  :global(html[data-theme='dark']) .tool {
+  :global(html[data-theme='dark']) :global(.tool) {
     border-color: rgb(255 255 255 / 0.12);
     background: rgb(30 30 34 / 0.6);
+    box-shadow: 0 18px 36px -18px rgb(0 0 0 / 0.35);
     color: #f3f3f3;
   }
 
-  .tool-dot {
+  /* The chips and the sphere float on their own beat (the `translate` property, so the pointer drift still works). */
+  :global(.tool),
+  .art-sphere {
+    animation: bob 6s ease-in-out infinite;
+    will-change: translate;
+  }
+
+  :global(.tool) {
+    animation-duration: var(--d, 6s);
+    animation-delay: var(--delay, 0s);
+  }
+
+  .art-sphere {
+    animation-duration: 8s;
+  }
+
+  @keyframes bob {
+    50% {
+      translate: 0 -9px;
+    }
+  }
+
+  :global(.tool-dot) {
     width: 7px;
     height: 7px;
     border-radius: 50%;
     background: var(--color-orange);
   }
 
-  .tool-0 {
-    left: -4%;
-    top: 12%;
+
+
+
+
+
+
+
+
+
+
+
+
+  :global(.tool) {
+    top: var(--top);
+    left: var(--left);
+    right: var(--right);
+    pointer-events: none;
   }
 
-  .tool-1 {
-    right: -2%;
-    top: 30%;
-  }
-
-  .tool-2 {
-    left: 2%;
-    bottom: 22%;
-  }
-
-  .tool-3 {
-    right: 4%;
-    bottom: 6%;
-  }
-
-  .tool-1 .tool-dot {
+  :global(.tool--api .tool-dot) {
     background: #4f8fd6;
   }
 
-  .tool-2 .tool-dot {
-    background: #8f7bdb;
-  }
-
-  .tool-3 .tool-dot {
-    background: #22c55e;
+  :global(.tool--data .tool-dot) {
+    background: #b5a78a;
   }
 
   .art-sphere {
@@ -535,19 +642,31 @@ const tools = ['Node.js', 'PostgreSQL', 'Fastify', 'WebSocket'];
 
   @media (max-width: 979px) {
     .hero-art {
-      width: min(100%, 420px);
+      width: min(100%, 300px);
     }
 
-    .tool {
+    :global(.tool) {
       font-size: 12px;
       padding: 7px 12px;
     }
   }
 
+  /* Nothing in the hero moves while it is off screen. */
+  .hero.is-off,
+  .hero.is-off :global(*) {
+    animation-play-state: paused !important;
+  }
+
   @media (prefers-reduced-motion: reduce) {
+    .hero-name {
+      animation: none;
+      background-position: -30% 0;
+    }
+
     .glow,
-    .float,
-    .pill-dot {
+    :global(.tool),
+    .art-sphere,
+    .float {
       animation: none;
     }
   }
@@ -557,45 +676,86 @@ const tools = ['Node.js', 'PostgreSQL', 'Fastify', 'WebSocket'];
   import { gsap } from 'gsap';
 
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const name = document.querySelector<HTMLElement>('[data-hero-name]');
-  const chars = Array.from(document.querySelectorAll<HTMLElement>('[data-hero-name] .ch'));
-  const swoosh = document.querySelector<SVGPathElement>('[data-swoosh]');
   const art = document.querySelector<HTMLElement>('[data-hero-art]');
+  const hero = document.querySelector<HTMLElement>('header.hero');
+  if (hero) new IntersectionObserver(([e]) => hero.classList.toggle('is-off', !e.isIntersecting)).observe(hero);
 
-  /** Came here from the language switch? Then we know the name in the other alphabet. */
-  let fromName: string | null = null;
+  // The language switch leaves a note about the old name for the old letter animation; clear it.
   try {
-    fromName = sessionStorage.getItem('lang-from-name');
     sessionStorage.removeItem('lang-from-name');
-  } catch {
-    fromName = null;
+  } catch {}
+
+  // Every technology takes a turn: a chip fades in near the layer it belongs to, stays a moment, fades out.
+  if (art) {
+    const techs = JSON.parse(art.dataset.techs ?? '{}') as Record<'ui' | 'api' | 'data', string[]>;
+    const zones = {
+      ui: { top: [0, 38], pool: techs.ui },
+      api: { top: [32, 62], pool: techs.api },
+      data: { top: [58, 94], pool: techs.data },
+    } as const;
+    type Zone = keyof typeof zones;
+    // UI gets the most turns so the interface side stays the busiest.
+    const bag: Zone[] = ['ui', 'ui', 'ui', 'api', 'api', 'data', 'data'];
+    const narrow = window.matchMedia('(max-width: 979px)').matches;
+    const live = new Map<string, HTMLElement>();
+    const maxLive = reduce ? 3 : narrow ? 4 : 6;
+    const rand = (a: number, b: number) => a + Math.random() * (b - a);
+    const taken: { top: number; side: string }[] = [];
+
+    const spawn = () => {
+      if (document.hidden || hero?.classList.contains('is-off') || live.size >= maxLive) return;
+      const zone = bag[Math.floor(Math.random() * bag.length)];
+      const { top: range, pool } = zones[zone];
+      const free = pool.filter((n) => !live.has(n));
+      if (!free.length) return;
+      const name = free[Math.floor(Math.random() * free.length)];
+      // Pick a side and height that no other chip is using.
+      let side = Math.random() < 0.5 ? 'left' : 'right';
+      let top = rand(range[0], range[1]);
+      for (let i = 0; i < 8; i++) {
+        if (!taken.some((o) => o.side === side && Math.abs(o.top - top) < 11)) break;
+        side = side === 'left' ? 'right' : 'left';
+        top = rand(range[0], range[1]);
+      }
+      if (taken.some((o) => o.side === side && Math.abs(o.top - top) < 11)) return;
+      const off = narrow ? rand(0, 4) : rand(-12, 3);
+      const el = document.createElement('span');
+      el.className = `tool tool--${zone}`;
+      el.style.setProperty('--top', `${top.toFixed(1)}%`);
+      el.style.setProperty(side === 'left' ? '--left' : '--right', `${off.toFixed(1)}%`);
+      el.style.setProperty('--d', `${rand(5, 7.5).toFixed(1)}s`);
+      el.innerHTML = '<span class="tool-dot"></span>';
+      el.append(name);
+      art.append(el);
+      const rec = { top, side };
+      taken.push(rec);
+      live.set(name, el);
+      const remove = () => {
+        el.remove();
+        live.delete(name);
+        taken.splice(taken.indexOf(rec), 1);
+      };
+      if (reduce) {
+        window.setTimeout(remove, 4000);
+        return;
+      }
+      gsap.fromTo(el, { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.6, ease: 'back.out(1.8)' });
+      gsap.to(el, { opacity: 0, scale: 0.8, duration: 0.5, ease: 'power2.in', delay: rand(3, 5), onComplete: remove });
+    };
+
+    window.setTimeout(() => {
+      spawn();
+      window.setInterval(spawn, reduce ? 1800 : 850);
+    }, reduce ? 0 : 1000);
   }
 
-  if (name && !reduce) {
-    const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-    gsap.set(swoosh, { strokeDasharray: 1, strokeDashoffset: 1 });
-
-    if (fromName && fromName !== name.dataset.name) {
-      // Arrived by switching language: each old letter melts away and the new one settles in its place.
-      const old = Array.from(fromName);
-      chars.forEach((el, i) => {
-        const finalText = el.textContent ?? '';
-        el.textContent = old[i] ?? '';
-        tl.to(el, { yPercent: -40, opacity: 0, filter: 'blur(8px)', duration: 0.28, ease: 'power2.in' }, i * 0.05)
-          .call(() => {
-            el.textContent = finalText;
-          }, [], i * 0.05 + 0.28)
-          .fromTo(el, { yPercent: 40, opacity: 0, filter: 'blur(8px)' }, { yPercent: 0, opacity: 1, filter: 'blur(0px)', duration: 0.6 }, i * 0.05 + 0.28);
-      });
-      tl.to(swoosh, { strokeDashoffset: 0, duration: 0.8, ease: 'power2.inOut' }, 0.5);
-    } else {
-      // The usual entrance: everything drifts up out of a soft blur, the underline draws itself.
-      tl.from('[data-hero-in]', { y: 18, opacity: 0, filter: 'blur(6px)', duration: 0.9, stagger: 0.1 }, 0)
-        .from(chars, { yPercent: 55, opacity: 0, filter: 'blur(14px)', duration: 1.1, stagger: 0.05 }, 0.15)
-        .to(swoosh, { strokeDashoffset: 0, duration: 0.9, ease: 'power2.inOut' }, 0.75)
-        .from('[data-layer]', { y: -60, opacity: 0, duration: 1.1, stagger: 0.12, ease: 'back.out(1.4)', clearProps: 'transform' }, 0.25)
-        .from('.tool, .art-sphere', { scale: 0.6, opacity: 0, duration: 0.8, stagger: 0.08, ease: 'back.out(1.8)' }, 0.7);
-    }
+  if (!reduce) {
+    // The entrance: the text and buttons drift up out of a soft blur, the layers drop in, the chips pop.
+    gsap
+      .timeline({ defaults: { ease: 'power3.out' } })
+      .from('[data-hero-in]', { y: 18, opacity: 0, filter: 'blur(6px)', duration: 0.9, stagger: 0.1 }, 0)
+      .from('[data-layer]', { y: -60, opacity: 0, duration: 1.1, stagger: 0.12, ease: 'back.out(1.4)', clearProps: 'transform' }, 0.25)
+      .from('.art-sphere', { scale: 0.6, opacity: 0, duration: 0.8, stagger: 0.08, ease: 'back.out(1.8)' }, 0.7);
 
     // The tools and the sphere drift a little with the pointer, each at its own depth.
     if (art && window.matchMedia('(hover: hover)').matches) {
@@ -604,6 +764,9 @@ const tools = ['Node.js', 'PostgreSQL', 'Fastify', 'WebSocket'];
         x: gsap.quickTo(el, 'x', { duration: 1, ease: 'power3.out' }),
         y: gsap.quickTo(el, 'y', { duration: 1, ease: 'power3.out' }),
       }));
+      // The stack leans a little toward the pointer.
+      const stack = art.querySelector<SVGElement>('.art-stack');
+      const lean = stack ? gsap.quickTo(stack, 'rotation', { duration: 1, ease: 'power3.out' }) : null;
       window.addEventListener('pointermove', (e) => {
         const nx = e.clientX / window.innerWidth - 0.5;
         const ny = e.clientY / window.innerHeight - 0.5;
@@ -611,9 +774,8 @@ const tools = ['Node.js', 'PostgreSQL', 'Fastify', 'WebSocket'];
           m.x(nx * 30 * m.depth);
           m.y(ny * 22 * m.depth);
         }
+        lean?.(nx * 2);
       });
     }
-  } else if (swoosh) {
-    gsap.set(swoosh, { strokeDasharray: 'none' });
   }
 </script>

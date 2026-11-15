@@ -1,8 +1,7 @@
 ---
 /**
- * One hobby's favourites. Music is a player with a spinning record and a YouTube link per track;
- * every other kind is the same list beside a "screen" showing the chosen item's picture
- * (poster, game icon, book cover or photo). More items only add rows; the list scrolls when long.
+ * One hobby's favourites: a list beside a "screen" showing the chosen item's picture (poster, book cover
+ * or photo). Music and mobile games have pages of their own. More items only add rows; the list scrolls when long.
  * Pictures come from public/hobbies/.
  */
 import type { Hobby } from '../i18n';
@@ -17,49 +16,7 @@ const { kind, items } = hobby;
 ---
 
 {
-  kind === 'music' && (
-    <div class="player" data-player>
-      <div class="deck" aria-hidden="true">
-        <div class="record">
-          <span class="groove g1" />
-          <span class="groove g2" />
-          <span class="groove g3" />
-          <span class="label" />
-        </div>
-        <div class="arm" />
-      </div>
-      <ol class="tracks">
-        {items.map((it, i) => (
-          <li class="track-row">
-            <button class:list={['track', { 'is-playing': i === 0 }]} type="button" aria-pressed={i === 0 ? 'true' : 'false'} data-track>
-              <span class="track-n">
-                <span class="n">{String(i + 1).padStart(2, '0')}</span>
-                <span class="eq" aria-hidden="true">
-                  <i />
-                  <i />
-                  <i />
-                  <i />
-                </span>
-              </span>
-              <span class="track-text">
-                <span class="track-title">{it.title}</span>
-                {it.meta && <span class="track-meta">{it.meta}</span>}
-              </span>
-            </button>
-            {it.link && (
-              <a class="yt" href={it.link} target="_blank" rel="noopener noreferrer" aria-label={`${it.title}: YouTube`} title="YouTube">
-                <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor" /></svg>
-              </a>
-            )}
-          </li>
-        ))}
-      </ol>
-    </div>
-  )
-}
-
-{
-  kind !== 'music' && (
+  (
     <div class={`watch watch--${kind}`} data-watch>
       <ol class="shows">
         {items.map((it, i) => (
@@ -499,50 +456,24 @@ const { kind, items } = hobby;
     font-size: 11px;
   }
 
-  /* The screen takes each kind's own shape: posters and covers stand tall,
-     game icons are square, the mountain photo is wide. */
-  .watch--games .screen {
-    aspect-ratio: 1;
-  }
-
-  .watch--games .screen-poster {
-    border-radius: 26%;
-  }
-
-  .watch--games .show-thumb {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
-  }
-
-  .watch--reading .screen-poster {
-    border-radius: 4px 12px 12px 4px;
-    box-shadow:
-      inset 6px 0 8px -4px rgb(0 0 0 / 0.5),
-      0 30px 50px -24px rgb(0 0 0 / 0.9);
-  }
-
-  .watch--reading .show-thumb {
-    border-radius: 2px 6px 6px 2px;
-  }
-
+  /* The science screen is wide. */
   @media (min-width: 820px) {
-    .watch--hiking {
+    .watch--science {
       grid-template-columns: 1fr 380px;
     }
   }
 
-  .watch--hiking .screen {
+  .watch--science .screen {
     width: min(100%, 380px);
     aspect-ratio: 4 / 3;
   }
 
-  .watch--hiking .show-thumb {
+  .watch--science .show-thumb {
     width: 64px;
     height: 48px;
   }
 
-  .watch--hiking .screen-item.is-on {
+  .watch--science .screen-item.is-on {
     transform: none;
   }
 
@@ -621,19 +552,6 @@ const { kind, items } = hobby;
           o.setAttribute('aria-pressed', String(o === show));
         }
         for (const sc of screens) sc.classList.toggle('is-on', sc.dataset.screen === show.dataset.show);
-      });
-    }
-  }
-
-  // Music: picking a track makes it the one "playing" (no sound, just the look).
-  for (const player of document.querySelectorAll<HTMLElement>('[data-player]')) {
-    const tracks = Array.from(player.querySelectorAll<HTMLButtonElement>('[data-track]'));
-    for (const tr of tracks) {
-      tr.addEventListener('click', () => {
-        for (const o of tracks) {
-          o.classList.toggle('is-playing', o === tr);
-          o.setAttribute('aria-pressed', String(o === tr));
-        }
       });
     }
   }

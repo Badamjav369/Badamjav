@@ -1,0 +1,54 @@
+---
+/**
+ * One slab drawn exactly like the layers beside the name on the home page: chunky, softly rounded,
+ * a pale top with a streak of light. Drawn at a scale `k` with its left edge at x = 0 and its back corner on top.
+ * Whatever goes inside <LayerSlab>…</LayerSlab> lies flat on the top face, in face coordinates (a `face` × `face` square).
+ * The paint (url(#s-…)) lives in <MaterialDefs />.
+ */
+import type { Material } from '../i18n';
+
+interface Props {
+  material: Material;
+  k: number;
+  face: number;
+  label?: string;
+  labelSize?: number;
+  /** A project's own colours (its icon name); without one the material's paint is used. */
+  tone?: string;
+}
+
+const { material, k, face, label, labelSize = 0.15, tone } = Astro.props;
+
+const paint = {
+  orange: { left: '#c94d00', right: '#e85f00', rim: '#ff8a2e', top: 'url(#s-or-top)', ink: '#fff', opacity: 0.96 },
+  glass: { left: '#a3beeb', right: '#bad0f2', rim: '#d6e5fc', top: 'url(#s-gl-top)', ink: '#2c4a7c', opacity: 0.7 },
+  ceramic: { left: '#d2c9b8', right: '#e3dccd', rim: '#f4efe5', top: 'url(#s-ce-top)', ink: '#8a7f6c', opacity: 1 },
+};
+const tones = {
+  internship: { left: '#8f46cf', right: '#a257e0', rim: '#b36fe8', top: 'url(#s-in-top)', ink: '#fff', opacity: 0.96 },
+  chat: { left: '#8f9cdc', right: '#a3aee9', rim: '#b7c1f0', top: 'url(#s-ve-top)', ink: '#1f2757', opacity: 0.85 },
+  furniture: { left: '#d4601a', right: '#e87626', rim: '#f6954a', top: 'url(#s-mo-top)', ink: '#fff', opacity: 0.96 },
+};
+const p = tones[tone as keyof typeof tones] ?? paint[material as keyof typeof paint] ?? paint.ceramic;
+const flat = `matrix(${140 / face} ${70 / face} ${-140 / face} ${70 / face} 160 16)`;
+---
+
+<g transform={`scale(${k}) translate(-12 -8)`}>
+  <g stroke-linejoin="round" stroke-width="16">
+    <polygon points="20,86 160,156 160,186 20,116" fill={p.left} stroke={p.left}></polygon>
+    <polygon points="160,156 300,86 300,116 160,186" fill={p.right} stroke={p.right}></polygon>
+    <polygon points="160,16 300,86 160,156 20,86" fill={p.top} stroke={p.rim}></polygon>
+  </g>
+  {!tone && material === 'glass' && <polyline points="20,86 160,16 300,86" fill="none" stroke="#fff" stroke-width="3" stroke-opacity="0.9"></polyline>}
+  <g transform={flat}>
+    {
+      label && (
+        <text class="slab-num" x={face * 0.1} y={face * 0.908} font-size={face * labelSize} fill={p.ink} fill-opacity={p.opacity}>
+          {label}
+        </text>
+      )
+    }
+    <slot />
+  </g>
+  <polygon points="68.2,110.1 97.8,47.1 137.1,27.5 92.5,122.2" fill="#fff" opacity="0.22"></polygon>
+</g>

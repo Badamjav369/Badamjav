@@ -1,0 +1,642 @@
+---
+/**
+ * The page "Music" opens (from its tile under "Outside of code"): a turntable on a dark studio stage.
+ * The record spins with each track's own colour on its label, the tonearm drops when a track is picked,
+ * and the track list sits beside it. No sound here: every track opens on YouTube.
+ */
+import Base from '../layouts/Base.astro';
+import PageNav from './PageNav.astro';
+import { getContent, localePath, type Locale } from '../i18n';
+import { hobbyNumber } from './hobby-pages';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getContent(locale);
+const hobby = t.hobbies.find((h) => h.page === '/music/')!;
+const path = hobby.page!;
+const pad = (n: number) => String(n).padStart(2, '0');
+// A colour for each record's label (hue), warm first.
+const hues = [22, 346, 38, 8, 300, 200];
+const bars = Array.from({ length: 30 }, (_, i) => ({ d: -(((i * 37) % 11) / 11) * 1.1, s: 0.55 + (((i * 53) % 7) / 7) * 0.5 }));
+const first = hobby.items[0];
+---
+
+<Base title={`${hobby.name} | ${t.hero.name}`} description={hobby.note} lang={t.lang} path={path}>
+  <main class="mu" data-mu style={`--hue:${hues[0]}`}>
+    <PageNav kind="back" locale={locale} path={path} />
+    <div class="mu-glow" aria-hidden="true"></div>
+
+    <header class="wrap mu-hero">
+      <p class="mu-kicker"><span>{t.outside.title}</span><span>{hobbyNumber(t.hobbies, path)}</span></p>
+      <h1 class="mu-title">{hobby.name}</h1>
+      <p class="mu-sub">{hobby.note}</p>
+      <svg class="mu-wave" viewBox="0 0 600 40" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 20 Q 15 2 30 20 T 60 20 T 90 20 T 120 20 T 150 20 T 180 20 T 210 20 T 240 20 T 270 20 T 300 20 T 330 20 T 360 20 T 390 20 T 420 20 T 450 20 T 480 20 T 510 20 T 540 20 T 570 20 T 600 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path>
+      </svg>
+    </header>
+
+    <div class="wrap mu-stage">
+      <section class="mu-deck-col" aria-label={first.title}>
+        <div class="mu-deck">
+          <div class="mu-platter">
+            <div class="mu-record" data-mu-record>
+              <span class="mu-label"><b data-mu-no>01</b></span>
+            </div>
+          </div>
+          <div class="mu-arm" data-mu-arm aria-hidden="true">
+            <span class="mu-arm-base"></span>
+            <span class="mu-arm-rod"></span>
+            <span class="mu-arm-head"></span>
+          </div>
+          <span class="mu-knob" aria-hidden="true"></span>
+        </div>
+
+        <div class="mu-eq" aria-hidden="true">
+          {bars.map((b) => <i style={`--d:${b.d.toFixed(2)}s;--s:${b.s.toFixed(2)}`}></i>)}
+        </div>
+
+        <div class="mu-now" aria-live="polite">
+          <p class="mu-now-meta" data-mu-meta>{first.meta}</p>
+          <p class="mu-now-title" data-mu-title>{first.title}</p>
+          <a class="mu-listen" href={first.link} target="_blank" rel="noopener noreferrer" data-mu-listen>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"></path></svg>
+            YouTube
+          </a>
+        </div>
+      </section>
+
+      <ol class="mu-tracks">
+        {
+          hobby.items.map((it, i) => (
+            <li>
+              <button
+                class:list={['mu-track', { 'is-on': i === 0 }]}
+                type="button"
+                aria-pressed={i === 0 ? 'true' : 'false'}
+                data-mu-track
+                data-no={pad(i + 1)}
+                data-hue={hues[i % hues.length]}
+                data-title={it.title}
+                data-meta={it.meta ?? ''}
+                data-link={it.link ?? ''}
+              >
+                <span class="mu-track-n">
+                  <span class="mu-num">{pad(i + 1)}</span>
+                  <span class="mu-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+                </span>
+                <span class="mu-track-text">
+                  <span class="mu-track-title">{it.title}</span>
+                  {it.meta && <span class="mu-track-meta">{it.meta}</span>}
+                </span>
+              </button>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+    <PageNav kind="next" locale={locale} path={path} kicker="NEXT TRACK" />
+  </main>
+</Base>
+
+<style>
+  /* The back and next buttons: warm glass pills with an orange glow, like the lit buttons on a deck. */
+  .mu {
+    --pn-bg: rgb(255 106 0 / 0.12);
+    --pn-fg: var(--mu-ink);
+    --pn-bd: rgb(255 106 0 / 0.7);
+    --pn-bw: 1.5px;
+    --pn-r: 999px;
+    --pn-sh: 0 10px 30px -12px rgb(255 106 0 / 0.65);
+    --pn-sh-hover: 0 14px 36px -10px rgb(255 106 0 / 0.9);
+    --pn-bg-hover: var(--mu-orange);
+    --pn-fg-hover: #120d0a;
+    --pn-focus: var(--mu-orange);
+  }
+
+  .mu {
+    --mu-ink: #fbefe4;
+    --mu-muted: rgb(251 239 228 / 0.66);
+    --mu-orange: #ff6a00;
+    position: relative;
+    min-height: 100vh;
+    padding-bottom: clamp(64px, 9vw, 120px);
+    overflow: hidden;
+    background: #120d0a;
+    color: var(--mu-ink);
+    isolation: isolate;
+  }
+
+  /* An ember glow that takes the colour of the record on the deck. */
+  .mu-glow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(ellipse 50% 45% at 28% 62%, hsl(var(--hue) 100% 50% / 0.34), transparent 70%),
+      radial-gradient(ellipse 45% 40% at 90% 0%, rgb(255 106 0 / 0.2), transparent 70%);
+    transition: background 0.6s ease;
+    pointer-events: none;
+  }
+
+  /* ---------- Hero ---------- */
+  .mu-hero {
+    padding-top: clamp(130px, 17vw, 200px);
+    padding-bottom: clamp(28px, 4vw, 52px);
+  }
+
+  .mu-kicker {
+    display: flex;
+    gap: 8px;
+    margin: 0 0 22px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .mu-kicker span {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    background: rgb(255 255 255 / 0.06);
+  }
+
+  .mu-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(56px, 11vw, 150px);
+    font-weight: 800;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+    background: linear-gradient(100deg, #fff3e6 0%, #ffb070 35%, #ff6a00 60%, #fff3e6 100%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: mu-shine 8s linear infinite;
+  }
+
+  html[lang='mn'] .mu-title {
+    letter-spacing: -0.01em;
+  }
+
+  @keyframes mu-shine {
+    to {
+      background-position: -220% 0;
+    }
+  }
+
+  .mu-sub {
+    max-width: 44ch;
+    margin: 20px 0 0;
+    font-size: clamp(16px, 1.6vw, 20px);
+    line-height: 1.55;
+    color: var(--mu-muted);
+  }
+
+  /* A line of sound that keeps travelling past. */
+  .mu-wave {
+    display: block;
+    width: 200%;
+    max-width: none;
+    height: 34px;
+    margin-top: 28px;
+    color: var(--mu-orange);
+    opacity: 0.8;
+    animation: mu-flow 7s linear infinite;
+  }
+
+  @keyframes mu-flow {
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  /* ---------- Stage ---------- */
+  .mu-stage {
+    display: grid;
+    gap: 40px;
+    align-items: start;
+  }
+
+  @media (min-width: 960px) {
+    .mu-stage {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+      gap: 64px;
+    }
+
+    .mu-deck-col {
+      position: sticky;
+      top: 104px;
+    }
+  }
+
+  /* The turntable: a dark plinth, the platter with its record, the tonearm and a knob. */
+  .mu-deck {
+    position: relative;
+    width: min(100%, 560px);
+    aspect-ratio: 1.12;
+    border-radius: 34px;
+    background:
+      linear-gradient(160deg, rgb(255 255 255 / 0.1), transparent 40%),
+      linear-gradient(150deg, #2c231d, #17110d);
+    border: 1px solid rgb(255 255 255 / 0.12);
+    box-shadow:
+      0 50px 80px -40px rgb(0 0 0 / 0.9),
+      inset 0 1px 0 rgb(255 255 255 / 0.16);
+  }
+
+  .mu-platter {
+    position: absolute;
+    left: 5%;
+    top: 8.5%;
+    width: 76%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, #0a0807 60%, #2b221c 100%);
+    box-shadow:
+      0 0 0 5px #3a2f27,
+      0 20px 40px -16px rgb(0 0 0 / 0.9);
+    display: grid;
+    place-items: center;
+  }
+
+  .mu-record {
+    position: relative;
+    width: 94%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background:
+      repeating-radial-gradient(circle, #0d0d0e 0 1.5px, #1b1a1b 1.5px 3px);
+    display: grid;
+    place-items: center;
+    animation: mu-spin 4.8s linear infinite;
+  }
+
+  /* The sheen that slides over the grooves as the record turns. */
+  .mu-record::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(from 20deg, transparent 0 8%, rgb(255 255 255 / 0.17) 13%, transparent 19% 58%, rgb(255 255 255 / 0.12) 63%, transparent 69%);
+  }
+
+  .mu-record.is-swap {
+    animation:
+      mu-spin 4.8s linear infinite,
+      mu-swap 0.7s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+
+  .mu-label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 34%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: linear-gradient(135deg, hsl(var(--hue) 95% 62%), hsl(calc(var(--hue) + 28) 92% 44%));
+    box-shadow: inset 0 0 0 3px rgb(0 0 0 / 0.14);
+    transition: background 0.4s ease;
+  }
+
+  .mu-label::after {
+    content: '';
+    position: absolute;
+    width: 9%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #120d0a;
+    box-shadow: 0 0 0 2px rgb(255 255 255 / 0.4);
+  }
+
+  .mu-label b {
+    position: absolute;
+    top: 20%;
+    font-family: var(--font-display);
+    font-size: clamp(11px, 1.9vw, 17px);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: rgb(0 0 0 / 0.72);
+  }
+
+  @keyframes mu-spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+
+  @keyframes mu-swap {
+    0% {
+      scale: 1;
+    }
+    35% {
+      scale: 0.94;
+    }
+    100% {
+      scale: 1;
+    }
+  }
+
+  /* The tonearm hangs from the top right corner and swings onto the record. */
+  .mu-arm {
+    position: absolute;
+    top: 9%;
+    right: 7%;
+    width: 0;
+    height: 0;
+    transform-origin: 0 0;
+    transform: rotate(26deg);
+    transition: transform 0.9s cubic-bezier(0.3, 0.9, 0.3, 1);
+  }
+
+  .mu-arm.is-lift {
+    transform: rotate(4deg);
+    transition-duration: 0.35s;
+  }
+
+  .mu-arm-base {
+    position: absolute;
+    top: -22px;
+    left: -22px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #d8d2cb, #6b635c);
+    box-shadow: 0 6px 12px -4px rgb(0 0 0 / 0.7);
+  }
+
+  .mu-arm-rod {
+    position: absolute;
+    top: 0;
+    left: -3px;
+    width: 6px;
+    height: clamp(170px, 31vw, 270px);
+    border-radius: 3px;
+    background: linear-gradient(90deg, #8b837b, #f1ece6 50%, #8b837b);
+  }
+
+  .mu-arm-head {
+    position: absolute;
+    top: clamp(170px, 31vw, 270px);
+    left: -10px;
+    width: 20px;
+    height: 34px;
+    border-radius: 4px;
+    background: linear-gradient(90deg, #2b2b2b, #5a5a5a);
+    border-bottom: 4px solid var(--mu-orange);
+  }
+
+  .mu-knob {
+    position: absolute;
+    right: 8%;
+    bottom: 9%;
+    width: 46px;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #f0e9e1, #6d655e);
+    box-shadow:
+      0 8px 14px -6px rgb(0 0 0 / 0.8),
+      inset 0 -3px 0 rgb(0 0 0 / 0.25);
+  }
+
+  .mu-knob::after {
+    content: '';
+    position: absolute;
+    top: 6px;
+    left: calc(50% - 2px);
+    width: 4px;
+    height: 14px;
+    border-radius: 2px;
+    background: var(--mu-orange);
+  }
+
+  /* An equaliser under the deck, always moving to the beat. */
+  .mu-eq {
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    width: min(100%, 560px);
+    height: 58px;
+    margin-top: 28px;
+  }
+
+  .mu-eq i {
+    flex: 1;
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(180deg, hsl(var(--hue) 100% 62%), #ff6a00);
+    transform-origin: bottom;
+    transform: scaleY(0.2);
+    animation: mu-eq 0.9s ease-in-out infinite alternate;
+    animation-delay: var(--d);
+    animation-duration: calc(0.9s * var(--s));
+  }
+
+  @keyframes mu-eq {
+    from {
+      transform: scaleY(0.12);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  .mu-now {
+    display: grid;
+    gap: 6px;
+    margin-top: 26px;
+  }
+
+  .mu-now-meta {
+    margin: 0;
+    font-size: 14px;
+    color: var(--mu-muted);
+  }
+
+  .mu-now-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(24px, 3.4vw, 38px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+
+  .mu-listen {
+    justify-self: start;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    margin-top: 12px;
+    padding: 0 20px 0 14px;
+    border-radius: 999px;
+    background: var(--mu-orange);
+    color: #1a0b00;
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 14px 28px -14px rgb(255 106 0 / 0.9);
+    transition:
+      transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.4),
+      box-shadow 0.25s ease;
+  }
+
+  .mu-listen:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 20px 34px -14px rgb(255 106 0 / 1);
+  }
+
+  .mu-listen[hidden] {
+    display: none;
+  }
+
+  /* ---------- Track list ---------- */
+  .mu-tracks {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .mu-track {
+    display: grid;
+    grid-template-columns: 52px minmax(0, 1fr);
+    gap: 14px;
+    align-items: center;
+    width: 100%;
+    padding: 16px 20px 16px 14px;
+    border-radius: 20px;
+    border: 1px solid rgb(255 255 255 / 0.1);
+    background: rgb(255 255 255 / 0.04);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      background-color 0.25s ease,
+      border-color 0.25s ease,
+      transform 0.25s ease;
+  }
+
+  .mu-track:hover {
+    background: rgb(255 255 255 / 0.08);
+    transform: translateX(4px);
+  }
+
+  .mu-track:focus-visible {
+    outline: 3px solid var(--mu-orange);
+    outline-offset: 3px;
+  }
+
+  .mu-track.is-on {
+    border-color: hsl(var(--hue) 100% 60% / 0.7);
+    background: linear-gradient(100deg, hsl(var(--hue) 100% 55% / 0.24), rgb(255 255 255 / 0.04));
+  }
+
+  .mu-track-n {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 44px;
+    border-radius: 14px;
+    background: rgb(255 255 255 / 0.07);
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 800;
+  }
+
+  .mu-bars {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 3px;
+    padding: 12px 0;
+  }
+
+  .mu-bars i {
+    width: 4px;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--mu-orange);
+    transform-origin: bottom;
+    animation: mu-eq 0.7s ease-in-out infinite alternate;
+  }
+
+  .mu-bars i:nth-child(2) {
+    animation-delay: -0.2s;
+  }
+
+  .mu-bars i:nth-child(3) {
+    animation-delay: -0.45s;
+  }
+
+  .mu-bars i:nth-child(4) {
+    animation-delay: -0.1s;
+  }
+
+  .mu-track.is-on .mu-num {
+    display: none;
+  }
+
+  .mu-track.is-on .mu-bars {
+    display: flex;
+  }
+
+  .mu-track-text {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .mu-track-title {
+    font-size: 17px;
+    font-weight: 700;
+  }
+
+  .mu-track-meta {
+    font-size: 13px;
+    color: var(--mu-muted);
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-mu]');
+  if (root) {
+    const tracks = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-mu-track]'));
+    const record = root.querySelector<HTMLElement>('[data-mu-record]')!;
+    const arm = root.querySelector<HTMLElement>('[data-mu-arm]')!;
+    const no = root.querySelector<HTMLElement>('[data-mu-no]')!;
+    const title = root.querySelector<HTMLElement>('[data-mu-title]')!;
+    const meta = root.querySelector<HTMLElement>('[data-mu-meta]')!;
+    const listen = root.querySelector<HTMLAnchorElement>('[data-mu-listen]')!;
+
+    // Picking a track: the arm lifts and drops again, the record changes its label, the title follows.
+    const pick = (tr: HTMLButtonElement) => {
+      for (const o of tracks) {
+        o.classList.toggle('is-on', o === tr);
+        o.setAttribute('aria-pressed', String(o === tr));
+      }
+      root.style.setProperty('--hue', tr.dataset.hue ?? '22');
+      no.textContent = tr.dataset.no ?? '';
+      title.textContent = tr.dataset.title ?? '';
+      meta.textContent = tr.dataset.meta ?? '';
+      const link = tr.dataset.link ?? '';
+      listen.hidden = !link;
+      if (link) listen.href = link;
+
+      arm.classList.add('is-lift');
+      record.classList.remove('is-swap');
+      void record.offsetWidth;
+      record.classList.add('is-swap');
+      window.setTimeout(() => arm.classList.remove('is-lift'), 380);
+    };
+    tracks.forEach((tr) => tr.addEventListener('click', () => pick(tr)));
+  }
+</script>

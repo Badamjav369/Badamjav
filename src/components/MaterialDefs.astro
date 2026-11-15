@@ -7,6 +7,16 @@
 
 <svg class="mat-defs" width="0" height="0" aria-hidden="true" focusable="false">
   <defs>
+    <!-- A soft shadow as a gradient: no blur filter, so moving it costs nothing -->
+    <radialGradient id="s-shadow"><stop offset="0" stop-color="#1a0d00" stop-opacity="0.38"></stop><stop offset="0.55" stop-color="#1a0d00" stop-opacity="0.16"></stop><stop offset="1" stop-color="#1a0d00" stop-opacity="0"></stop></radialGradient>
+    <!-- Each project's own slab colour: its real brand colours (internship violet, Veyra periwinkle, Monur orange) -->
+    <linearGradient id="s-in-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c685f0"></stop><stop offset="1" stop-color="#a95de8"></stop></linearGradient>
+    <linearGradient id="s-ve-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfd6f7"></stop><stop offset="1" stop-color="#a9b6ee"></stop></linearGradient>
+    <linearGradient id="s-mo-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd48a"></stop><stop offset="0.5" stop-color="#fca24a"></stop><stop offset="1" stop-color="#f27a2a"></stop></linearGradient>
+    <!-- The home page's layer paint (see LayerSlab.astro) -->
+    <linearGradient id="s-or-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb066"></stop><stop offset="1" stop-color="#ff6a00"></stop></linearGradient>
+    <linearGradient id="s-gl-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f2f8ff"></stop><stop offset="1" stop-color="#bcd5fb"></stop></linearGradient>
+    <linearGradient id="s-ce-top" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fffdf8"></stop><stop offset="1" stop-color="#ebe4d6"></stop></linearGradient>
     <!-- Glossy orange plastic -->
     <linearGradient id="m-or-top" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#FFB070"></stop>

@@ -1,0 +1,462 @@
+---
+/**
+ * The page "Reading" opens (from its tile under "Outside of code"): a small library by lamplight.
+ * The books stand on wooden shelves by their whole covers, each with a small catalogue card under it
+ * (number, title, author, a line about it). Dust drifts through the lamp's light.
+ */
+import Base from '../layouts/Base.astro';
+import PageNav from './PageNav.astro';
+import { getContent, localePath, type Locale } from '../i18n';
+import { hobbyNumber } from './hobby-pages';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getContent(locale);
+const hobby = t.hobbies.find((h) => h.page === '/reading/')!;
+const path = hobby.page!;
+const pad = (n: number) => String(n).padStart(2, '0');
+const motes = Array.from({ length: 16 }, (_, i) => ({
+  x: 8 + ((i * 53) % 84),
+  y: 10 + ((i * 37) % 70),
+  d: -((i * 29) % 12),
+  s: 2 + (i % 3),
+}));
+const books = hobby.items.filter((b) => b.image);
+---
+
+<Base title={`${hobby.name} | ${t.hero.name}`} description={hobby.note} lang={t.lang} path={path}>
+  <main class="rd" data-rd>
+    <PageNav kind="back" locale={locale} path={path} />
+    <div class="rd-light" aria-hidden="true">
+      <span class="rd-cone"></span>
+      {motes.map((m) => <i style={`--x:${m.x}%;--y:${m.y}%;--d:${m.d}s;--s:${m.s}px`}></i>)}
+      <svg class="rd-lamp" viewBox="0 0 120 160">
+        <ellipse cx="60" cy="152" rx="34" ry="6" fill="#0a0603" opacity="0.6"></ellipse>
+        <rect x="52" y="70" width="16" height="80" rx="4" fill="#b8903a"></rect>
+        <rect x="55" y="70" width="4" height="80" fill="#e9c872" opacity="0.7"></rect>
+        <ellipse cx="60" cy="148" rx="30" ry="7" fill="#8a6a26"></ellipse>
+        <path d="M14 78 Q60 -6 106 78 Z" fill="#1d4a3a"></path>
+        <path d="M14 78 Q60 -6 106 78 Z" fill="none" stroke="#e9c872" stroke-width="3"></path>
+        <path d="M40 60 Q60 20 80 60" fill="none" stroke="#fff" stroke-opacity="0.25" stroke-width="4" stroke-linecap="round"></path>
+        <ellipse cx="60" cy="80" rx="22" ry="5" fill="#ffd87a"></ellipse>
+      </svg>
+    </div>
+
+    <header class="wrap rd-hero">
+      <p class="rd-kicker"><span>{t.outside.title}</span><span>{hobbyNumber(t.hobbies, path)}</span></p>
+      <h1 class="rd-title">{hobby.name}</h1>
+      <span class="rd-orn" aria-hidden="true"><i></i><b></b><i></i></span>
+      <p class="rd-sub">{hobby.note}</p>
+    </header>
+
+    <ol class="wrap rd-shelf" data-rd-shelf>
+      {
+        books.map((b, i) => (
+          <li class="rd-book" style={`--r:${b.ratio ?? 0.667};--t:${[-1.2, 0.9, -0.6, 1.1, -0.9, 0.7][i % 6]}deg`}>
+            <div class="rd-cover">
+              <img src={b.image} alt={`${b.title}${b.meta ? ' — ' + b.meta : ''}`} loading={i < 3 ? 'eager' : 'lazy'} draggable="false" />
+            </div>
+            <div class="rd-plank" aria-hidden="true"></div>
+            <article class="rd-card">
+              <p class="rd-no">№ {pad(i + 1)}</p>
+              <h2 class="rd-name">{b.title}</h2>
+              <p class="rd-by">{b.meta}</p>
+              {b.note && <p class="rd-note">{b.note}</p>}
+            </article>
+          </li>
+        ))
+      }
+    </ol>
+    <PageNav kind="next" locale={locale} path={path} kicker="NEXT CHAPTER" />
+  </main>
+</Base>
+
+<style>
+  /* The back and next buttons: brass plates in a double frame, like the label on a library shelf. */
+  .rd {
+    --pn-bg: rgb(212 173 85 / 0.12);
+    --pn-fg: var(--brass-lt);
+    --pn-bd: var(--brass);
+    --pn-bw: 1.5px;
+    --pn-r: 10px;
+    --pn-sh: 0 12px 24px -12px rgb(0 0 0 / 0.8), inset 0 0 0 3px #12291f, inset 0 0 0 4px rgb(212 173 85 / 0.45);
+    --pn-bg-hover: var(--brass);
+    --pn-fg-hover: #1a1204;
+    --pn-focus: var(--brass-lt);
+  }
+
+  /* The room: a deep green wall with a fine lattice, and the shelf's wood and brass. */
+  .rd {
+    --brass: #d4ad55;
+    --brass-lt: #f1d68a;
+    --cream: #f3e8cf;
+    --muted: rgb(243 232 207 / 0.7);
+    position: relative;
+    min-height: 100vh;
+    padding-bottom: clamp(64px, 9vw, 120px);
+    overflow: hidden;
+    background:
+      repeating-linear-gradient(45deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 26px),
+      repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.025) 0 1px, transparent 1px 26px),
+      radial-gradient(ellipse 70% 60% at 80% 12%, rgb(255 200 100 / 0.2), transparent 70%),
+      linear-gradient(180deg, #12291f 0%, #0b1813 100%);
+    color: var(--cream);
+    isolation: isolate;
+  }
+
+  /* ---------- The lamp, its cone of light and the dust in it ---------- */
+  .rd-light {
+    position: absolute;
+    top: 80px;
+    right: 0;
+    width: min(560px, 86vw);
+    height: 560px;
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .rd-cone {
+    position: absolute;
+    top: 70px;
+    right: 8%;
+    width: 78%;
+    height: 90%;
+    background: linear-gradient(180deg, rgb(255 214 120 / 0.34), transparent 85%);
+    clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%);
+    animation: rd-flicker 5s ease-in-out infinite alternate;
+  }
+
+  .rd-light i {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--s);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: #ffe3a1;
+    opacity: 0;
+    animation: rd-mote 12s linear infinite;
+    animation-delay: var(--d);
+  }
+
+  .rd-lamp {
+    position: absolute;
+    top: 0;
+    right: 14%;
+    width: clamp(70px, 10vw, 110px);
+    filter: drop-shadow(0 0 24px rgb(255 205 110 / 0.55));
+  }
+
+  @keyframes rd-flicker {
+    from {
+      opacity: 0.78;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  @keyframes rd-mote {
+    0% {
+      transform: translate(0, 24px);
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.85;
+    }
+    85% {
+      opacity: 0.6;
+    }
+    100% {
+      transform: translate(18px, -90px);
+      opacity: 0;
+    }
+  }
+
+  /* ---------- Hero ---------- */
+  .rd-hero {
+    position: relative;
+    z-index: 1;
+    padding-top: clamp(120px, 15vw, 180px);
+    padding-bottom: clamp(20px, 3vw, 36px);
+  }
+
+  .rd-kicker {
+    display: flex;
+    gap: 8px;
+    margin: 0 0 22px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .rd-kicker span {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid rgb(212 173 85 / 0.55);
+    color: var(--brass-lt);
+    background: rgb(212 173 85 / 0.08);
+  }
+
+  .rd-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(46px, 9vw, 124px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.035em;
+    background: linear-gradient(180deg, #fff1c6 0%, #e3bd62 45%, #9a7428 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 4px 22px rgb(212 173 85 / 0.3));
+  }
+
+  html[lang='mn'] .rd-title {
+    letter-spacing: -0.01em;
+  }
+
+  /* A line of gold with a small diamond. */
+  .rd-orn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: min(340px, 70%);
+    margin-top: 22px;
+  }
+
+  .rd-orn i {
+    flex: 1;
+    height: 1.5px;
+    background: linear-gradient(90deg, transparent, var(--brass));
+  }
+
+  .rd-orn i:last-child {
+    background: linear-gradient(270deg, transparent, var(--brass));
+  }
+
+  .rd-orn b {
+    width: 9px;
+    aspect-ratio: 1;
+    rotate: 45deg;
+    background: var(--brass);
+  }
+
+  .rd-sub {
+    max-width: 38ch;
+    margin: 20px 0 0;
+    font-size: clamp(16px, 1.6vw, 20px);
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  /* ---------- The shelf: whole covers standing on planks, each with its catalogue card ---------- */
+  .rd-shelf {
+    --gap: clamp(26px, 4vw, 56px);
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: minmax(0, min(100%, 300px));
+    justify-content: center;
+    gap: clamp(40px, 6vw, 72px) var(--gap);
+    margin: clamp(28px, 4vw, 48px) auto 0;
+    padding-block: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 560px) {
+    .rd-shelf {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 960px) {
+    .rd-shelf {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .rd-book {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+  }
+
+  /* The cover keeps its whole shape; it only has a dark edge and a soft shadow, no shine. */
+  .rd-cover {
+    position: relative;
+    z-index: 1;
+    width: min(100%, 300px);
+    aspect-ratio: var(--r);
+    margin-bottom: -2px;
+    rotate: var(--t);
+    transform-origin: 50% 100%;
+    border-radius: 3px 6px 6px 3px;
+    background: #0b1813;
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.55),
+      10px 16px 26px -10px rgb(0 0 0 / 0.85);
+    transition: transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2), box-shadow 0.35s;
+  }
+
+  .rd-cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    border-radius: inherit;
+  }
+
+  /* The shelf board, running across the whole row (the gap is covered on both sides). */
+  .rd-plank {
+    position: relative;
+    z-index: 0;
+    align-self: stretch;
+    height: 16px;
+    margin-inline: calc(var(--gap) / -2);
+    border-radius: 2px;
+    background:
+      linear-gradient(180deg, #8a5a2c 0 3px, #5f3d1c 3px 10px, #3b2410 10px 100%);
+    box-shadow: 0 14px 18px -8px rgb(0 0 0 / 0.7);
+  }
+
+  .rd-plank::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 2px;
+    background: var(--brass);
+    opacity: 0.55;
+  }
+
+  /* The catalogue card under the shelf: cream paper, a red rule and a ribbon. */
+  .rd-card {
+    position: relative;
+    width: min(100%, 300px);
+    margin-top: 18px;
+    padding: 16px 18px 18px;
+    border-radius: 4px;
+    background:
+      repeating-linear-gradient(180deg, transparent 0 23px, rgb(60 90 130 / 0.14) 23px 24px),
+      #f3e8cf;
+    color: #2a2112;
+    box-shadow: 0 14px 22px -12px rgb(0 0 0 / 0.8);
+    rotate: calc(var(--t) * -0.7);
+    transition: transform 0.3s;
+  }
+
+  .rd-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 16px;
+    width: 14px;
+    height: 34px;
+    background: #b3342a;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  }
+
+  .rd-no {
+    margin: 0 0 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    color: #9d3a2d;
+  }
+
+  .rd-name {
+    margin: 0;
+    padding-right: 24px;
+    font-family: var(--font-display);
+    font-size: clamp(16px, 1.5vw, 19px);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  .rd-by {
+    margin: 6px 0 0;
+    padding-bottom: 10px;
+    border-bottom: 1.5px solid #b3342a;
+    font-size: 13px;
+    font-weight: 600;
+    color: #5b4a2c;
+  }
+
+  .rd-note {
+    margin: 10px 0 0;
+    font-size: 14px;
+    line-height: 24px;
+    color: #3a2f1b;
+  }
+
+  @media (hover: hover) {
+    .rd-book:hover .rd-cover {
+      transform: translateY(-12px) scale(1.02);
+      box-shadow:
+        0 0 0 1px rgb(0 0 0 / 0.55),
+        14px 26px 34px -12px rgb(0 0 0 / 0.9);
+    }
+
+    .rd-book:hover .rd-card {
+      transform: translateY(-3px);
+    }
+  }
+
+  /* Pulled out of the shelf as it scrolls into view. */
+  .rd-book.rd-pre .rd-cover,
+  .rd-book.rd-pre .rd-card {
+    opacity: 0;
+    translate: 0 36px;
+  }
+
+  .rd-book .rd-cover,
+  .rd-book .rd-card {
+    transition:
+      transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2),
+      box-shadow 0.35s,
+      opacity 0.6s ease,
+      translate 0.7s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+
+  .rd-book .rd-card {
+    transition-delay: 0s, 0s, 0.12s, 0.12s;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rd-book.rd-pre .rd-cover,
+    .rd-book.rd-pre .rd-card {
+      opacity: 1;
+      translate: none;
+    }
+
+    .rd-book .rd-cover,
+    .rd-book .rd-card {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const shelf = document.querySelector<HTMLElement>('[data-rd-shelf]');
+  if (shelf && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const books = [...shelf.querySelectorAll<HTMLElement>('.rd-book')];
+    books.forEach((b) => b.classList.add('rd-pre'));
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          const el = e.target as HTMLElement;
+          el.classList.remove('rd-pre');
+          io.unobserve(el);
+        });
+      },
+      { threshold: 0.15 },
+    );
+    books.forEach((b) => io.observe(b));
+  }
+</script>

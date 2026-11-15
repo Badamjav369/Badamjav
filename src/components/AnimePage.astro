@@ -1,0 +1,517 @@
+---
+/**
+ * The page "Anime" opens (from its tile under "Outside of code"): a page of manga.
+ * Paper, ink and halftone. Every series is a framed poster shown whole (nothing cropped), starting as a
+ * black-and-white panel; when you point at it (or scroll to it on a phone) the screentone lifts, speed lines
+ * burst out, the colours come back and a sound effect slams in.
+ */
+import Base from '../layouts/Base.astro';
+import PageNav from './PageNav.astro';
+import { getContent, localePath, type Locale } from '../i18n';
+import { hobbyNumber } from './hobby-pages';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getContent(locale);
+const hobby = t.hobbies.find((h) => h.page === '/anime/')!;
+const path = hobby.page!;
+const pad = (n: number) => String(n).padStart(2, '0');
+// The sound effect that slams in over each panel (katakana, as in a manga).
+const sfx = ['ゴゴゴ', 'ドン!', 'ババッ', 'ズバッ', 'ドドド'];
+---
+
+<Base title={`${hobby.name} | ${t.hero.name}`} description={hobby.note} lang={t.lang} path={path}>
+  <main class="an" data-an>
+    <PageNav kind="back" locale={locale} path={path} />
+    <span class="an-vert" aria-hidden="true">アニメ</span>
+
+    <header class="wrap an-hero">
+      <p class="an-kicker"><span>{t.outside.title}</span><span>{hobbyNumber(t.hobbies, path)}</span></p>
+      <div class="an-title-wrap">
+        <span class="an-burst" aria-hidden="true"></span>
+        <h1 class="an-title">{hobby.name}</h1>
+      </div>
+      <p class="an-sub">{hobby.note}</p>
+    </header>
+
+    <ol class="wrap an-page">
+      {
+        hobby.items.map((s, i) => (
+          <li class="an-item" data-an-item style={`--r:${s.ratio ?? 0.68};--t:${(i % 5) - 2}`}>
+            <button class="an-panel" type="button" data-an-panel aria-pressed="false">
+              <span class="an-ink">
+                {s.image && <img class="an-poster" src={s.image} alt="" width="560" height={Math.round(560 / (s.ratio ?? 0.68))} loading={i < 4 ? 'eager' : 'lazy'} decoding="async" />}
+                <span class="an-tone" aria-hidden="true"></span>
+                <span class="an-rays" aria-hidden="true"></span>
+                <span class="an-sfx" aria-hidden="true">{sfx[i % sfx.length]}</span>
+              </span>
+              <span class="an-cap">
+                <b>{pad(i + 1)}</b>
+                <span class="an-cap-t">
+                  <i>{s.title}</i>
+                  {s.meta && <small>{s.meta}</small>}
+                </span>
+              </span>
+            </button>
+          </li>
+        ))
+      }
+    </ol>
+
+    <PageNav kind="next" locale={locale} path={path} kicker="TO BE CONTINUED" />
+  </main>
+</Base>
+
+<style>
+  /* The back and next buttons: manga stickers, a yellow label with a heavy ink frame and a hard shadow. */
+  .an {
+    --pn-bg: #ffd43b;
+    --pn-fg: #0c0c0e;
+    --pn-bd: #0c0c0e;
+    --pn-bw: 3px;
+    --pn-r: 0;
+    --pn-sh: 4px 4px 0 #0c0c0e;
+    --pn-sh-hover: 1px 1px 0 #0c0c0e;
+    --pn-fs: italic;
+    --pn-case: uppercase;
+    --pn-tilt: -2deg;
+    --pn-bg-hover: #fff;
+    --pn-fg-hover: #0c0c0e;
+    --pn-hx: 3px;
+    --pn-hy: 3px;
+    --pn-focus: #e8362c;
+  }
+
+  /* The page itself: warm paper with a halftone shade in its corners. It stays paper at night too, like a book. */
+  .an {
+    --paper: #f5efe1;
+    --ink: #0c0c0e;
+    --pop: #ffd43b;
+    --red: #e8362c;
+    position: relative;
+    min-height: 100vh;
+    padding-bottom: clamp(56px, 8vw, 110px);
+    overflow: hidden;
+    background:
+      radial-gradient(rgb(12 12 14 / 0.2) 1.1px, transparent 1.5px) 0 0 / 7px 7px,
+      var(--paper);
+    -webkit-mask-image: none;
+    color: var(--ink);
+    isolation: isolate;
+  }
+
+  .an::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--paper);
+    -webkit-mask-image: radial-gradient(ellipse 85% 60% at 50% 45%, #000 40%, transparent 100%);
+    mask-image: radial-gradient(ellipse 85% 60% at 50% 45%, #000 40%, transparent 100%);
+  }
+
+  .an-vert {
+    position: absolute;
+    top: 120px;
+    right: clamp(8px, 2vw, 36px);
+    z-index: 0;
+    writing-mode: vertical-rl;
+    font-size: clamp(60px, 11vw, 160px);
+    font-weight: 900;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    color: transparent;
+    -webkit-text-stroke: 2px rgb(12 12 14 / 0.35);
+    pointer-events: none;
+    user-select: none;
+  }
+
+  /* ---------- Hero ---------- */
+  .an-hero {
+    position: relative;
+    z-index: 1;
+    padding-top: clamp(120px, 15vw, 180px);
+    padding-bottom: clamp(26px, 4vw, 48px);
+  }
+
+  .an-kicker {
+    display: flex;
+    gap: 8px;
+    margin: 0 0 26px;
+    font-size: 13px;
+    font-weight: 800;
+  }
+
+  .an-kicker span {
+    padding: 5px 12px;
+    border: 3px solid var(--ink);
+    background: #fff;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .an-kicker span:last-child {
+    background: var(--pop);
+    letter-spacing: 0.1em;
+  }
+
+  .an-title-wrap {
+    position: relative;
+    display: inline-block;
+    padding: clamp(18px, 3vw, 40px) clamp(24px, 5vw, 72px);
+  }
+
+  /* A starburst behind the title: ink outside, yellow inside. */
+  .an-burst {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--ink);
+    clip-path: polygon(50% 0, 58% 14%, 72% 4%, 74% 21%, 91% 15%, 86% 32%, 100% 38%, 89% 50%, 100% 62%, 86% 68%, 91% 85%, 74% 79%, 72% 96%, 58% 86%, 50% 100%, 42% 86%, 28% 96%, 26% 79%, 9% 85%, 14% 68%, 0 62%, 11% 50%, 0 38%, 14% 32%, 9% 15%, 26% 21%, 28% 4%, 42% 14%);
+    animation: an-pulse 2.6s ease-in-out infinite alternate;
+  }
+
+  .an-burst::before {
+    content: '';
+    position: absolute;
+    inset: 3.5%;
+    background: var(--pop);
+    clip-path: inherit;
+  }
+
+  @keyframes an-pulse {
+    from {
+      transform: scale(0.97) rotate(-1deg);
+    }
+    to {
+      transform: scale(1.04) rotate(1deg);
+    }
+  }
+
+  .an-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(44px, 9vw, 120px);
+    font-weight: 900;
+    font-style: italic;
+    line-height: 0.95;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-shadow: 4px 4px 0 #fff;
+    transform: rotate(-3deg);
+  }
+
+  html[lang='mn'] .an-title {
+    letter-spacing: -0.01em;
+  }
+
+  .an-sub {
+    max-width: 38ch;
+    margin: 30px 0 0;
+    padding: 12px 16px;
+    border: 3px solid var(--ink);
+    background: #fff;
+    box-shadow: 5px 5px 0 var(--ink);
+    font-size: clamp(15px, 1.5vw, 18px);
+    font-weight: 600;
+    line-height: 1.45;
+  }
+
+  /* ---------- The page of panels: a wall of whole posters, each with its own shape ---------- */
+  .an-page {
+    position: relative;
+    z-index: 1;
+    margin-block: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    list-style: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0 22px;
+    align-items: start;
+  }
+
+  /* With scripting on, the wall is a grid of thin rows and each poster spans as many as it is tall:
+     the posters stay in reading order (1 2 3 4 across, then the next row) and fill the gaps below the shorter ones. */
+  .an-page.is-masonry {
+    grid-auto-rows: 8px;
+  }
+
+  @media (min-width: 520px) {
+    .an-page {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 900px) {
+    .an-page {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1200px) {
+    .an-page {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .an-item {
+    display: block;
+    margin: 0 0 26px;
+    /* A small tilt, a different one for each, like cut-out panels pasted on a page. */
+    rotate: calc(var(--t) * 0.35deg);
+  }
+
+  .an-item.an-pre {
+    opacity: 0;
+  }
+
+  /* Each panel lands like an impact frame: it comes in big and settles with a jolt. */
+  .an-item.is-in {
+    animation: an-slam 0.65s cubic-bezier(0.2, 0.9, 0.3, 1) both;
+    animation-delay: calc(var(--n, 0) * 0.1s);
+  }
+
+  @keyframes an-slam {
+    0% {
+      opacity: 0;
+      transform: scale(1.2);
+    }
+    55% {
+      opacity: 1;
+      transform: scale(0.97);
+    }
+    75% {
+      transform: scale(1.015) translate(2px, -2px);
+    }
+    100% {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* The panel: a black frame round the whole poster, and a title strip under it. */
+  .an-panel {
+    display: block;
+    width: 100%;
+    padding: 6px;
+    border: 0;
+    background: var(--ink);
+    box-shadow: 7px 7px 0 rgb(12 12 14 / 0.28);
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      transform 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.4),
+      box-shadow 0.3s ease;
+  }
+
+  .an-panel:is(:hover, :focus-visible, .is-on) {
+    transform: translateY(-4px);
+    box-shadow: 11px 11px 0 rgb(12 12 14 / 0.3);
+  }
+
+  .an-panel:focus-visible {
+    outline: 4px solid var(--red);
+    outline-offset: 3px;
+  }
+
+  /* The poster keeps its own proportions, so every bit of it shows. */
+  .an-ink {
+    position: relative;
+    display: block;
+    aspect-ratio: var(--r);
+    overflow: hidden;
+    background: #fff;
+  }
+
+  .an-poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    filter: grayscale(1) contrast(1.2) brightness(1.05);
+    transition: filter 0.5s ease;
+  }
+
+  /* The screentone: a halftone of black dots over the picture, until you point at it. */
+  .an-tone {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(rgb(0 0 0 / 0.5) 1.4px, transparent 1.9px) 0 0 / 6px 6px;
+    opacity: 0.6;
+    transition: opacity 0.5s ease;
+    pointer-events: none;
+  }
+
+  /* Speed lines bursting out from the middle. */
+  .an-rays {
+    position: absolute;
+    inset: -30%;
+    background: repeating-conic-gradient(from 0deg at 50% 50%, #000 0 0.7deg, transparent 0.7deg 4.5deg);
+    -webkit-mask-image: radial-gradient(circle, transparent 36%, #000 75%);
+    mask-image: radial-gradient(circle, transparent 36%, #000 75%);
+    opacity: 0;
+    transform: scale(0.7);
+    transition:
+      opacity 0.4s ease,
+      transform 0.6s cubic-bezier(0.2, 0.9, 0.3, 1);
+    pointer-events: none;
+  }
+
+  /* The sound effect slams into the corner. */
+  .an-sfx {
+    position: absolute;
+    right: 4%;
+    top: 3%;
+    font-size: clamp(34px, 4.4vw, 62px);
+    font-weight: 900;
+    font-style: italic;
+    line-height: 1;
+    color: var(--pop);
+    -webkit-text-stroke: 3px var(--ink);
+    paint-order: stroke fill;
+    text-shadow: 3px 3px 0 var(--ink);
+    transform: scale(0.2) rotate(-14deg);
+    opacity: 0;
+    transform-origin: 80% 20%;
+    transition:
+      transform 0.35s cubic-bezier(0.2, 1.6, 0.4, 1),
+      opacity 0.2s ease;
+    pointer-events: none;
+  }
+
+  .an-cap {
+    display: flex;
+    align-items: stretch;
+    margin-top: 6px;
+    background: #fff;
+    font-weight: 800;
+  }
+
+  .an-cap b {
+    display: grid;
+    place-items: center;
+    flex: none;
+    min-width: 46px;
+    background: var(--pop);
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 15px;
+  }
+
+  .an-cap-t {
+    display: grid;
+    gap: 1px;
+    min-width: 0;
+    padding: 8px 12px;
+  }
+
+  .an-cap-t i {
+    font-size: clamp(14px, 1.4vw, 17px);
+    font-style: normal;
+    line-height: 1.15;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+  }
+
+  .an-cap-t small {
+    font-size: 12px;
+    font-weight: 700;
+    color: rgb(12 12 14 / 0.6);
+  }
+
+  /* Pointed at, focused or scrolled to: the colour comes back and the effects fire. */
+  .an-panel:is(:hover, :focus-visible, .is-on) .an-poster {
+    filter: none;
+  }
+
+  .an-panel:is(:hover, :focus-visible, .is-on) .an-tone {
+    opacity: 0;
+  }
+
+  .an-panel:is(:hover, :focus-visible, .is-on) .an-rays {
+    opacity: 0.26;
+    transform: scale(1);
+    animation: an-rays 14s linear infinite;
+  }
+
+  .an-panel:is(:hover, :focus-visible, .is-on) .an-sfx {
+    transform: scale(1) rotate(-6deg);
+    opacity: 1;
+  }
+
+  @keyframes an-rays {
+    to {
+      transform: scale(1) rotate(1turn);
+    }
+  }
+</style>
+
+<script>
+  const items = document.querySelectorAll<HTMLElement>('[data-an-item]');
+  const panels = document.querySelectorAll<HTMLElement>('[data-an-panel]');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  // Masonry: each poster spans as many 8px rows as it is tall (its own height plus the gap under it).
+  const page = document.querySelector<HTMLElement>('.an-page');
+  if (page) {
+    const row = 8;
+    const fit = () => {
+      page.classList.add('is-masonry');
+      items.forEach((el) => {
+        const panel = el.firstElementChild as HTMLElement;
+        const gap = parseFloat(getComputedStyle(el).marginBottom) || 0;
+        el.style.gridRowEnd = `span ${Math.ceil((panel.offsetHeight + gap) / row)}`;
+      });
+    };
+    fit();
+    if ('ResizeObserver' in window) new ResizeObserver(fit).observe(page);
+    window.addEventListener('load', fit);
+  }
+
+  // The panels slam onto the page one after another as they come into view.
+  if (!still && 'IntersectionObserver' in window) {
+    items.forEach((el, i) => {
+      el.style.setProperty('--n', String(i % 4));
+      el.classList.add('an-pre');
+    });
+    const seen = new IntersectionObserver(
+      (entries) => {
+        for (const en of entries) {
+          if (!en.isIntersecting) continue;
+          const el = en.target as HTMLElement;
+          el.classList.remove('an-pre');
+          el.classList.add('is-in');
+          seen.unobserve(el);
+        }
+      },
+      { threshold: 0.12 },
+    );
+    items.forEach((el) => seen.observe(el));
+  }
+
+  // A tap turns a panel to colour (and back). On a phone, the one in the middle of the screen does it by itself.
+  panels.forEach((p) =>
+    p.addEventListener('click', () => {
+      const on = p.classList.toggle('is-on');
+      p.setAttribute('aria-pressed', String(on));
+    }),
+  );
+
+  if (!hover && 'IntersectionObserver' in window) {
+    const mid = new IntersectionObserver(
+      (entries) => {
+        for (const en of entries) en.target.classList.toggle('is-on', en.isIntersecting);
+      },
+      { rootMargin: '-35% 0px -35% 0px' },
+    );
+    panels.forEach((p) => mid.observe(p));
+  }
+</script>

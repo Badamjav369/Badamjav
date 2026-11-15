@@ -1,0 +1,1710 @@
+---
+/**
+ * The page "Science" opens (from its tile under "Outside of code"): a night sky over a sheet of spacetime.
+ * Each favourite topic is a chapter with its own live figure you can play with (a black hole you can feed, an electron
+ * dropping between energy levels, waves through two slits you can watch, an entangled pair you can measure, two clocks at
+ * different speeds, an expanding universe), then the people behind them on a timeline.
+ */
+import Base from '../layouts/Base.astro';
+import PageNav from './PageNav.astro';
+import { getContent, localePath, type Locale } from '../i18n';
+import { hobbyNumber } from './hobby-pages';
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const t = getContent(locale);
+const hobby = t.hobbies.find((h) => h.page === '/science/')!;
+const path = hobby.page!;
+const people = hobby.people ?? [];
+const pad = (n: number) => String(n).padStart(2, '0');
+const accents = ['#ffb35c', '#a78bfa', '#5eead4', '#f472b6', '#60a5fa', '#fcd34d'];
+const figs = ['blackhole', 'quantum', 'slits', 'entangle', 'relativity', 'bigbang'];
+
+// The stripes on the double-slit screen: bright where the two waves meet in step, dark where they cancel.
+const fringe = Array.from({ length: 61 }, (_, i) => {
+  const y = i / 60;
+  const x = (y - 0.5) * 2;
+  const v = Math.cos(Math.PI * x * 4.5) ** 2 * Math.exp(-x * x * 2.4);
+  return { o: `${(y * 100).toFixed(1)}%`, a: v.toFixed(3) };
+});
+// Single particles landing on the screen, mostly on the bright stripes.
+const hits = Array.from({ length: 22 }, (_, i) => {
+  const k = (i % 7) - 3;
+  const y = 130 + (k / 9) * 220 + (((i * 37) % 9) - 4);
+  return { x: 363 + ((i * 13) % 8), y: Math.round(y), d: (i * 0.37) % 6.5 };
+});
+// When the slits are watched, the stripes turn into two plain bands, one behind each slit.
+const bands = Array.from({ length: 61 }, (_, i) => {
+  const y = 20 + (i / 60) * 220;
+  const v = Math.exp(-(((y - 109) / 9) ** 2)) + Math.exp(-(((y - 151) / 9) ** 2));
+  return { o: `${((i / 60) * 100).toFixed(1)}%`, a: Math.min(1, v).toFixed(3) };
+});
+const hitsB = Array.from({ length: 22 }, (_, i) => ({
+  x: 363 + ((i * 13) % 8),
+  y: (i % 2 ? 151 : 109) + (((i * 29) % 15) - 7),
+  d: (i * 0.37) % 6.5,
+}));
+// Twelve marks round a clock face.
+const clockTicks = Array.from({ length: 12 }, (_, i) => i * 30);
+// Galaxies for the Big Bang: where each one ends up (dx, dy) once space has stretched all the way.
+const galaxyColors = ['#fff1d0', '#ffd8a8', '#bcd3ff', '#fcd34d', '#f9a8d4'];
+const galaxies = Array.from({ length: 46 }, (_, i) => {
+  const a = i * 2.39996;
+  const d = 14 + Math.sqrt(i + 1) * 21;
+  return { x: Math.round(Math.cos(a) * d), y: Math.round(Math.sin(a) * d * 0.8), r: 1.4 + (i % 4) * 0.6, c: galaxyColors[i % 5] };
+});
+const initials = (n: string) =>
+  n
+    .split(' ')
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2);
+---
+
+<Base title={`${hobby.name} | ${t.hero.name}`} description={hobby.note} lang={t.lang} path={path}>
+  <main class="sx" data-sx>
+    <PageNav kind="back" locale={locale} path={path} />
+    <div class="sx-stars" aria-hidden="true"></div>
+
+    <header class="sx-hero">
+      <div class="sx-grid" aria-hidden="true"></div>
+      <div class="wrap sx-hero-in">
+        <p class="sx-kicker"><span>{t.outside.title}</span><span>{hobbyNumber(t.hobbies, path)}</span></p>
+        <h1 class="sx-title">{hobby.name}</h1>
+        <p class="sx-sub">{hobby.note}</p>
+      </div>
+    </header>
+
+    <nav class="sx-rail" aria-label={hobby.name} data-sx-rail>
+      {
+        hobby.items.map((it, i) => (
+          <a href={`#sx-${i + 1}`} style={`--c:${accents[i % accents.length]}`} data-sx-dot={i} aria-label={it.title}>
+            <span>{it.title}</span>
+            <b>{pad(i + 1)}</b>
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="wrap sx-chapters" data-sx-chapters>
+      {
+        hobby.items.map((it, i) => (
+          <section class="sx-ch" id={`sx-${i + 1}`} style={`--c:${accents[i % accents.length]}`} data-sx-reveal>
+            <figure class={`sx-fig sx-fig--${figs[i]}`} style={figs[i] === 'relativity' ? '--g:1.667' : figs[i] === 'bigbang' ? '--s:1' : undefined} data-sx-fig={figs[i]}>
+              <span class="sx-fig-tag" aria-hidden="true">FIG. {pad(i + 1)}</span>
+
+              {figs[i] === 'blackhole' && (
+                <>
+                  <div class="bh" aria-hidden="true" data-sx-bh>
+                    <span class="bh-stars"></span>
+                    <span class="bh-glow"></span>
+                    <span class="bh-disk bh-back"><i></i><b></b></span>
+                    <span class="bh-arc"></span>
+                    <span class="bh-arc bh-arc--low"></span>
+                    <span class="bh-hole"></span>
+                    <span class="bh-front"><span class="bh-disk"><i></i><b></b></span></span>
+                  </div>
+                  <div class="sx-ctl">
+                    <label class="sx-range">
+                      <span>MASS</span>
+                      <input type="range" min="70" max="125" value="100" data-sx-mass />
+                      <output data-sx-mass-out>×1.0</output>
+                    </label>
+                  </div>
+                </>
+              )}
+
+              {figs[i] === 'quantum' && (
+                <svg class="fx" viewBox="0 0 400 260" aria-hidden="true">
+                  {[
+                    [50, 4],
+                    [85, 3],
+                    [130, 2],
+                    [210, 1],
+                  ].map(([y, n]) => (
+                    <g>
+                      <line x1="70" x2="260" y1={y} y2={y} class="q-level" />
+                      <text x="30" y={y + 4} class="fx-label">n={n}</text>
+                    </g>
+                  ))}
+                  <circle cx="165" cy="0" r="9" class="q-e" />
+                  <circle cx="165" cy="0" r="18" class="q-e-halo" />
+                  <g class="q-photon">
+                    <path d="M0 0 q7 -12 14 0 t14 0 t14 0 t14 0 t14 0 t14 0 t14 0" class="q-wave" />
+                    <text x="34" y="-18" class="fx-label q-hv">hν</text>
+                  </g>
+                </svg>
+              )}
+
+              {figs[i] === 'slits' && (
+                <>
+                  <svg class="fx" viewBox="0 0 400 260" aria-hidden="true">
+                    <defs>
+                      <clipPath id="ds-left"><rect x="0" y="0" width="148" height="260" /></clipPath>
+                      <clipPath id="ds-right"><rect x="154" y="0" width="204" height="260" /></clipPath>
+                      <linearGradient id="ds-fringe" x1="0" y1="0" x2="0" y2="1">
+                        {fringe.map((f) => <stop offset={f.o} stop-color="#5eead4" stop-opacity={f.a} />)}
+                      </linearGradient>
+                      <linearGradient id="ds-two" x1="0" y1="0" x2="0" y2="1">
+                        {bands.map((f) => <stop offset={f.o} stop-color="#5eead4" stop-opacity={f.a} />)}
+                      </linearGradient>
+                    </defs>
+                    <circle cx="30" cy="130" r="6" class="ds-src" />
+                    <g clip-path="url(#ds-left)">
+                      {[0, 1, 2].map((k) => <circle cx="30" cy="130" r="1" class="ds-wave" style={`--d:${k}s;--o:30px 130px`} vector-effect="non-scaling-stroke" />)}
+                    </g>
+                    <g clip-path="url(#ds-right)">
+                      {[109, 151].flatMap((y) =>
+                        [0, 1, 2].map((k) => <circle cx="154" cy={y} r="1" class="ds-wave ds-wave--2" style={`--d:${k + 0.5}s;--o:154px ${y}px`} vector-effect="non-scaling-stroke" />),
+                      )}
+                    </g>
+                    <path d="M154 109 H360 M154 151 H360" class="ds-beam" />
+                    <path d="M148 0 V104 M148 114 V146 M148 156 V260" class="ds-wall" />
+                    <g class="ds-eye" transform="translate(122 130)">
+                      <path d="M-13 0 Q0 -11 13 0 Q0 11 -13 0Z" />
+                      <circle r="3.4" />
+                    </g>
+                    <g class="ds-fr">
+                      <rect x="360" y="20" width="14" height="220" fill="url(#ds-fringe)" class="ds-screen-glow" />
+                      <rect x="360" y="20" width="14" height="220" fill="url(#ds-fringe)" />
+                    </g>
+                    <g class="ds-bands">
+                      <rect x="360" y="20" width="14" height="220" fill="url(#ds-two)" class="ds-screen-glow" />
+                      <rect x="360" y="20" width="14" height="220" fill="url(#ds-two)" />
+                    </g>
+                    <rect x="360" y="20" width="14" height="220" class="ds-screen" />
+                    {hits.map((h) => <circle cx={h.x} cy={h.y} r="1.8" class="ds-hit ds-hit--w" style={`--d:${h.d}s`} />)}
+                    {hitsB.map((h) => <circle cx={h.x} cy={h.y} r="1.8" class="ds-hit ds-hit--b" style={`--d:${h.d}s`} />)}
+                  </svg>
+                  <div class="sx-ctl">
+                    <button type="button" class="sx-btn" aria-pressed="false" data-sx-observe>
+                      <svg width="16" height="16" viewBox="-14 -9 28 18" aria-hidden="true"><path d="M-13 0 Q0 -11 13 0 Q0 11 -13 0Z" fill="none" stroke="currentColor" stroke-width="2" /><circle r="3.4" fill="currentColor" /></svg>
+                      <span data-sx-observe-label>OBSERVE · OFF</span>
+                    </button>
+                  </div>
+                </>
+              )}
+
+              {figs[i] === 'entangle' && (
+                <>
+                  <svg class="fx" viewBox="0 0 400 260" aria-hidden="true">
+                    <defs>
+                      <radialGradient id="en-ball" cx="35%" cy="30%" r="70%">
+                        <stop offset="0" stop-color="#ffd1ec" />
+                        <stop offset="0.45" stop-color="#f472b6" />
+                        <stop offset="1" stop-color="#4a0f33" />
+                      </radialGradient>
+                    </defs>
+                    <path d="M116 130 C170 70, 230 190, 284 130" class="en-link en-link--glow" />
+                    <path d="M116 130 C170 70, 230 190, 284 130" class="en-link" />
+                    {(
+                      [
+                        [80, 'A', 'en-a'],
+                        [320, 'B', 'en-b'],
+                      ] as const
+                    ).map(([x, l, c]) => (
+                      <g class="en-ball" data-sx-flip>
+                        <circle cx={x} cy="130" r="1" class="en-ping" style={`--o:${x}px 130px`} vector-effect="non-scaling-stroke" />
+                        <circle cx={x} cy="130" r="34" fill="url(#en-ball)" />
+                        <g class={`en-spin ${c}`} style={`--o:${x}px 130px`}>
+                          <path d={`M${x} 150 V112 M${x - 9} 121 L${x} 110 L${x + 9} 121`} class="en-arrow" />
+                        </g>
+                        <text x={x} y="196" class="fx-label en-name">{l}</text>
+                      </g>
+                    ))}
+                  </svg>
+                  <div class="sx-ctl">
+                    <button type="button" class="sx-btn" data-sx-flip>MEASURE A</button>
+                  </div>
+                </>
+              )}
+
+              {figs[i] === 'relativity' && (
+                <>
+                  <svg class="fx" viewBox="0 0 400 260" aria-hidden="true">
+                    {(
+                      [
+                        [100, 'REST', ''],
+                        [300, 'MOVING', '--m'],
+                      ] as const
+                    ).map(([cx, label, m]) => (
+                      <g>
+                        <circle cx={cx} cy="108" r="64" class="rl-face" />
+                        {clockTicks.map((a) => (
+                          <line x1={cx} y1="50" x2={cx} y2={a % 90 === 0 ? 62 : 56} class="rl-tick" transform={`rotate(${a} ${cx} 108)`} />
+                        ))}
+                        <line x1={cx} y1="108" x2={cx} y2="58" class={`rl-hand ${m && 'rl-hand--m'}`} style={`--o:${cx}px 108px`} />
+                        <circle cx={cx} cy="108" r="4.5" class="rl-hub" />
+                        <text x={cx} y="196" class="fx-label rl-name">{label}</text>
+                      </g>
+                    ))}
+                    <text x="300" y="216" class="fx-label rl-read" data-sx-g>γ = 1.67</text>
+                  </svg>
+                  <div class="sx-ctl">
+                    <label class="sx-range">
+                      <span>SPEED</span>
+                      <input type="range" min="0" max="99" value="80" data-sx-speed />
+                      <output data-sx-speed-out>0.80c</output>
+                    </label>
+                  </div>
+                </>
+              )}
+
+              {figs[i] === 'bigbang' && (
+                <>
+                  <svg class="fx" viewBox="0 0 400 260" aria-hidden="true">
+                    {[44, 88, 132, 176].map((r) => <circle cx="200" cy="130" r={r} class="bb-ring" vector-effect="non-scaling-stroke" />)}
+                    {galaxies.map((g) => <circle cx="200" cy="130" r={g.r} fill={g.c} class="bb-dot" style={`--dx:${g.x}px;--dy:${g.y}px`} />)}
+                    <circle cx="200" cy="130" r="16" class="bb-flash" />
+                  </svg>
+                  <div class="sx-ctl">
+                    <label class="sx-range">
+                      <span>AGE</span>
+                      <input type="range" min="0" max="1000" value="1000" data-sx-age />
+                      <output data-sx-age-out>13.8 Gyr</output>
+                    </label>
+                  </div>
+                </>
+              )}
+            </figure>
+
+            <div class="sx-text">
+              <p class="sx-no">{pad(i + 1)}</p>
+              <h2 class="sx-h">{it.title}</h2>
+              <p class="sx-meta">{it.meta}</p>
+              <p class="sx-note">{it.note}</p>
+            </div>
+          </section>
+        ))
+      }
+    </div>
+
+    {
+      people.length > 0 && (
+        <section class="wrap sx-people-wrap">
+          <h2 class="sx-people-title">
+            {hobby.listTitle}
+            <span>{people.length}</span>
+          </h2>
+          <ol class="sx-line">
+            {people.map((p, i) => (
+              <li class="sx-p" style={`--c:${accents[i % accents.length]}`} data-sx-reveal>
+                <span class="sx-yr">{p.years.split('–')[0]}</span>
+                <div class="sx-card">
+                  <div class="sx-portrait">
+                    <span class="sx-ring" aria-hidden="true"></span>
+                    <span class="sx-initials" aria-hidden="true">{initials(p.name)}</span>
+                    {p.image && <img src={p.image} alt={p.name} width="360" height="450" loading="lazy" decoding="async" onerror="this.remove()" />}
+                  </div>
+                  <div class="sx-p-body">
+                    <h3 class="sx-p-name">{p.name}</h3>
+                    <p class="sx-p-years">{p.years}</p>
+                    <p class="sx-p-note">{p.note}</p>
+                    <code class="sx-formula">{p.formula}</code>
+                    {p.topics && (
+                      <p class="sx-tags">
+                        {p.topics.map((k) => (
+                          <a class="sx-tag" href={`#sx-${k + 1}`} style={`--c:${accents[k % accents.length]}`}>{hobby.items[k].title}</a>
+                        ))}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )
+    }
+    <PageNav kind="next" locale={locale} path={path} kicker="NEXT FIG." />
+  </main>
+</Base>
+
+<style>
+  /* The back and next buttons: thin glowing instrument plates in the page's own mono type. */
+  .sx {
+    --pn-bg: rgb(10 12 28 / 0.78);
+    --pn-fg: #e8ecff;
+    --pn-bd: rgb(167 139 250 / 0.7);
+    --pn-bw: 1px;
+    --pn-r: 4px;
+    --pn-font: var(--mono);
+    --pn-case: uppercase;
+    --pn-ls: 0.14em;
+    --pn-sh: 0 0 24px -4px rgb(167 139 250 / 0.5);
+    --pn-sh-hover: 0 0 36px -2px rgb(167 139 250 / 0.85);
+    --pn-bg-hover: rgb(167 139 250 / 0.28);
+    --pn-fg-hover: #fff;
+    --pn-focus: #a78bfa;
+  }
+
+  /* Deep space: near-black blue, a field of stars that drifts very slowly, and one accent colour per chapter. */
+  .sx {
+    --ink: #e8ecff;
+    --muted: rgb(232 236 255 / 0.66);
+    --line: rgb(160 175 255 / 0.16);
+    --mono: ui-monospace, 'SF Mono', 'Cascadia Code', Consolas, monospace;
+    position: relative;
+    min-height: 100vh;
+    padding-bottom: clamp(70px, 10vw, 140px);
+    overflow: hidden;
+    background:
+      radial-gradient(ellipse 60% 40% at 15% 0%, rgb(124 92 255 / 0.22), transparent 70%),
+      radial-gradient(ellipse 50% 40% at 90% 30%, rgb(94 234 212 / 0.1), transparent 70%),
+      linear-gradient(180deg, #05060f 0%, #070816 50%, #04040a 100%);
+    color: var(--ink);
+    isolation: isolate;
+  }
+
+  .sx-stars {
+    position: absolute;
+    inset: -50% 0 0;
+    z-index: -1;
+    background-image:
+      radial-gradient(1.2px 1.2px at 20px 30px, #fff, transparent),
+      radial-gradient(1px 1px at 120px 80px, rgb(255 255 255 / 0.8), transparent),
+      radial-gradient(1.5px 1.5px at 60px 150px, #cfd8ff, transparent),
+      radial-gradient(1px 1px at 170px 190px, rgb(255 255 255 / 0.7), transparent),
+      radial-gradient(1px 1px at 90px 230px, #ffe2b0, transparent),
+      radial-gradient(1.3px 1.3px at 210px 120px, #fff, transparent);
+    background-size: 240px 260px;
+    opacity: 0.7;
+    animation: sx-drift 160s linear infinite;
+  }
+
+  @keyframes sx-drift {
+    to {
+      transform: translateY(260px);
+    }
+  }
+
+  /* ---------- Hero: the title over a sheet of spacetime that sinks toward the middle ---------- */
+  .sx-hero {
+    position: relative;
+    padding-top: clamp(130px, 16vw, 200px);
+    padding-bottom: clamp(60px, 9vw, 120px);
+  }
+
+  .sx-grid {
+    position: absolute;
+    left: 50%;
+    bottom: -10%;
+    width: 160%;
+    height: 70%;
+    translate: -50% 0;
+    background:
+      repeating-linear-gradient(90deg, var(--line) 0 1px, transparent 1px 60px),
+      repeating-linear-gradient(0deg, var(--line) 0 1px, transparent 1px 60px);
+    transform: perspective(600px) rotateX(64deg);
+    transform-origin: 50% 100%;
+    mask: radial-gradient(ellipse 50% 70% at 50% 60%, #000 20%, transparent 75%);
+    animation: sx-flow 6s linear infinite;
+  }
+
+  @keyframes sx-flow {
+    to {
+      background-position: 0 60px;
+    }
+  }
+
+  .sx-hero-in {
+    position: relative;
+  }
+
+  .sx-kicker {
+    display: flex;
+    gap: 8px;
+    margin: 0 0 22px;
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+
+  .sx-kicker span {
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid rgb(167 139 250 / 0.5);
+    background: rgb(167 139 250 / 0.08);
+    color: #d6caff;
+  }
+
+  .sx-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(48px, 10vw, 140px);
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.04em;
+    background: linear-gradient(100deg, #ffffff 0%, #c7b8ff 30%, #7dd3fc 60%, #5eead4 80%, #ffb35c 100%);
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: sx-shine 10s ease-in-out infinite alternate;
+  }
+
+  html[lang='mn'] .sx-title {
+    letter-spacing: -0.015em;
+  }
+
+  @keyframes sx-shine {
+    to {
+      background-position: 100% 0;
+    }
+  }
+
+  .sx-sub {
+    max-width: 40ch;
+    margin: 22px 0 0;
+    font-size: clamp(16px, 1.6vw, 20px);
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  /* ---------- Chapters: a figure and its story, side by side, swapping sides ---------- */
+  .sx-chapters {
+    display: grid;
+    gap: clamp(56px, 9vw, 120px);
+  }
+
+  .sx-ch {
+    display: grid;
+    gap: 28px;
+    align-items: center;
+  }
+
+  @media (min-width: 900px) {
+    .sx-ch {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: 64px;
+    }
+
+    .sx-ch:nth-child(even) .sx-fig {
+      order: 2;
+    }
+  }
+
+  .sx-fig {
+    position: relative;
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 3;
+    margin: 0;
+    overflow: hidden;
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    background:
+      radial-gradient(circle at 50% 50%, color-mix(in srgb, var(--c) 14%, transparent), transparent 65%),
+      repeating-linear-gradient(90deg, rgb(255 255 255 / 0.03) 0 1px, transparent 1px 32px),
+      repeating-linear-gradient(0deg, rgb(255 255 255 / 0.03) 0 1px, transparent 1px 32px),
+      rgb(10 12 28 / 0.7);
+    box-shadow: 0 40px 80px -40px color-mix(in srgb, var(--c) 45%, transparent);
+  }
+
+  /* Instrument corners. */
+  .sx-fig::before,
+  .sx-fig::after {
+    content: '';
+    position: absolute;
+    width: 22px;
+    height: 22px;
+    border: 2px solid var(--c);
+    opacity: 0.7;
+  }
+
+  .sx-fig::before {
+    top: 12px;
+    right: 12px;
+    border-left: 0;
+    border-bottom: 0;
+  }
+
+  .sx-fig::after {
+    bottom: 12px;
+    left: 12px;
+    border-right: 0;
+    border-top: 0;
+  }
+
+  .sx-fig-tag {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    color: var(--c);
+  }
+
+  .fx {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .fx-label {
+    font-family: var(--mono);
+    font-size: 12px;
+    fill: rgb(232 236 255 / 0.55);
+  }
+
+  .sx-text {
+    display: grid;
+    gap: 10px;
+  }
+
+  .sx-no {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 14px;
+    letter-spacing: 0.2em;
+    color: var(--c);
+  }
+
+  .sx-h {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(30px, 4.4vw, 56px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+  }
+
+  .sx-meta {
+    margin: 0;
+    font-size: clamp(16px, 1.6vw, 20px);
+    font-weight: 600;
+    color: var(--c);
+  }
+
+  .sx-note {
+    max-width: 46ch;
+    margin: 6px 0 0;
+    font-size: clamp(15px, 1.4vw, 18px);
+    line-height: 1.65;
+    color: var(--muted);
+  }
+
+  /* Chapters and portraits rise in as they come into view. */
+  [data-sx-reveal] {
+    opacity: 0;
+    transform: translateY(40px);
+    transition:
+      opacity 0.9s ease,
+      transform 0.9s cubic-bezier(0.2, 0.85, 0.25, 1);
+  }
+
+  [data-sx-reveal].is-in {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* ---------- FIG. 01: a black hole. A hot disk turns around a black shadow ringed by light;
+     the far side of the disk is bent up over the top by the gravity, and the near side passes in front. ---------- */
+  .bh {
+    --s: min(78%, 420px);
+    position: relative;
+    width: var(--s);
+    aspect-ratio: 1;
+  }
+
+  .bh > * {
+    position: absolute;
+  }
+
+  .bh-glow {
+    inset: -10%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgb(255 160 70 / 0.35), transparent 70%);
+    animation: bh-pulse 4s ease-in-out infinite alternate;
+  }
+
+  .bh-disk {
+    position: absolute;
+    inset: 2%;
+    transform: rotateX(76deg);
+  }
+
+  /* The disk: streaks of gas that turn (the inner ring faster), and a fixed Doppler tint:
+     the side coming toward you is brighter, the side going away is dim and dark. */
+  .bh-disk i,
+  .bh-disk b,
+  .bh-disk::after {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+  }
+
+  .bh-disk i {
+    background:
+      repeating-conic-gradient(from 0deg, rgb(255 255 255 / 0.22) 0 1.5deg, transparent 1.5deg 6deg, rgb(0 0 0 / 0.25) 6deg 8deg, transparent 8deg 13deg),
+      radial-gradient(closest-side, #fff6dc 0 38%, #ffd08a 44%, #ff9a3c 54%, #e0561a 68%, #7a2208 84%, #2a0a02 100%);
+    mask: radial-gradient(closest-side, transparent 37%, #000 41%, #000 70%, transparent 100%);
+    filter: blur(1.2px);
+    animation: bh-spin 7s linear infinite;
+  }
+
+  .bh-disk b {
+    background:
+      repeating-conic-gradient(from 20deg, rgb(255 255 255 / 0.6) 0 1deg, transparent 1deg 5deg),
+      radial-gradient(closest-side, #fff 0 42%, #ffe8b0 47%, transparent 54%);
+    mask: radial-gradient(closest-side, transparent 38%, #000 41%, #000 49%, transparent 54%);
+    filter: blur(0.8px);
+    mix-blend-mode: screen;
+    animation: bh-spin 3.6s linear infinite;
+  }
+
+  .bh-disk::after {
+    content: '';
+    background: linear-gradient(90deg, rgb(255 238 205 / 0.3), transparent 32%, rgb(14 2 0 / 0.4) 62%, rgb(8 0 0 / 0.8));
+    mask: radial-gradient(closest-side, transparent 37%, #000 41%, #000 70%, transparent 100%);
+  }
+
+  .bh-arc {
+    inset: 19%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, transparent 73%, #fff0cf 79%, #ffb15c 86%, rgb(255 120 40 / 0.5) 92%, transparent 100%);
+    mask: linear-gradient(180deg, #000 0 42%, transparent 56%);
+    filter: blur(1.2px) drop-shadow(0 0 8px rgb(255 160 70 / 0.7));
+  }
+
+  .bh-arc--low {
+    inset: 27%;
+    opacity: 0.6;
+    mask: linear-gradient(0deg, #000 0 30%, transparent 46%);
+  }
+
+  /* Stars behind, none where the hole swallows them; the whole view sways a little, like a slow camera. */
+  .bh-stars {
+    inset: -45%;
+    background-image:
+      radial-gradient(1.2px 1.2px at 20px 30px, #fff, transparent),
+      radial-gradient(1px 1px at 90px 80px, rgb(255 255 255 / 0.8), transparent),
+      radial-gradient(1.5px 1.5px at 60px 120px, #cfd8ff, transparent),
+      radial-gradient(1px 1px at 120px 20px, #ffe2b0, transparent);
+    background-size: 140px 150px;
+    mask: radial-gradient(circle, transparent 24%, #000 38%);
+    animation: bh-twinkle 5s ease-in-out infinite alternate;
+  }
+
+  @keyframes bh-twinkle {
+    to {
+      opacity: 0.45;
+    }
+  }
+
+  .bh {
+    animation: bh-sway 10s ease-in-out infinite alternate;
+  }
+
+  @keyframes bh-sway {
+    from {
+      rotate: -4deg;
+    }
+    to {
+      rotate: 4deg;
+    }
+  }
+
+  .bh-hole {
+    inset: 33%;
+    border-radius: 50%;
+    background: #000;
+    box-shadow:
+      0 0 0 2px rgb(255 232 196 / 0.95),
+      0 0 26px 6px rgb(255 150 60 / 0.6),
+      inset 0 0 30px rgb(255 120 40 / 0.25);
+  }
+
+  .bh-front {
+    inset: 0;
+    clip-path: inset(50% 0 0 0);
+  }
+
+  @keyframes bh-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes bh-pulse {
+    to {
+      opacity: 0.6;
+      transform: scale(1.06);
+    }
+  }
+
+  /* ---------- FIG. 02: quantum steps. An electron sits on n=3, drops to n=1 and lets out a photon (hν),
+     then takes one in and jumps up to n=4: energy only ever changes by whole steps. ---------- */
+  .q-level {
+    stroke: rgb(167 139 250 / 0.6);
+    stroke-width: 2;
+    stroke-dasharray: 2 6;
+    stroke-linecap: round;
+  }
+
+  .q-e,
+  .q-e-halo {
+    animation: q-jump 5s cubic-bezier(0.6, 0, 0.3, 1) infinite;
+  }
+
+  .q-e {
+    fill: #e9e2ff;
+    filter: drop-shadow(0 0 8px #a78bfa);
+  }
+
+  .q-e-halo {
+    fill: rgb(167 139 250 / 0.25);
+  }
+
+  @keyframes q-jump {
+    0%,
+    24% {
+      transform: translateY(85px);
+    }
+    32%,
+    62% {
+      transform: translateY(210px);
+    }
+    72%,
+    88% {
+      transform: translateY(50px);
+    }
+    96%,
+    100% {
+      transform: translateY(85px);
+    }
+  }
+
+  .q-photon {
+    opacity: 0;
+    animation: q-fly 5s linear infinite;
+  }
+
+  .q-wave {
+    fill: none;
+    stroke: #c4b5fd;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 6px #a78bfa);
+  }
+
+  .q-hv {
+    fill: #c4b5fd;
+  }
+
+  @keyframes q-fly {
+    0%,
+    28% {
+      transform: translate(180px, 200px);
+      opacity: 0;
+    }
+    32% {
+      opacity: 1;
+    }
+    58% {
+      transform: translate(300px, 140px);
+      opacity: 0;
+    }
+    100% {
+      transform: translate(300px, 140px);
+      opacity: 0;
+    }
+  }
+
+  /* ---------- FIG. 03: double slit. Rings spread from the source, pass both slits, overlap,
+     and the screen lights up in stripes where single particles keep landing. ---------- */
+  .ds-src {
+    fill: #5eead4;
+    filter: drop-shadow(0 0 8px #5eead4);
+  }
+
+  .ds-wave {
+    fill: none;
+    stroke: #5eead4;
+    stroke-width: 1.6;
+    transform-origin: var(--o);
+    animation: ds-ring 3s linear infinite;
+    animation-delay: var(--d);
+    opacity: 0;
+  }
+
+  .ds-wave--2 {
+    animation-name: ds-ring2;
+  }
+
+  @keyframes ds-ring {
+    0% {
+      transform: scale(1);
+      opacity: 0.9;
+    }
+    100% {
+      transform: scale(125);
+      opacity: 0;
+    }
+  }
+
+  @keyframes ds-ring2 {
+    0% {
+      transform: scale(1);
+      opacity: 0.8;
+    }
+    100% {
+      transform: scale(215);
+      opacity: 0;
+    }
+  }
+
+  .ds-wall {
+    stroke: #c9d3ff;
+    stroke-width: 6;
+  }
+
+  .ds-screen {
+    fill: none;
+    stroke: rgb(201 211 255 / 0.4);
+  }
+
+  .ds-screen-glow {
+    filter: blur(8px);
+  }
+
+  .ds-hit {
+    fill: #eafffb;
+    opacity: 0;
+    animation: ds-hit 6.5s ease-out infinite;
+    animation-delay: var(--d);
+  }
+
+  @keyframes ds-hit {
+    0% {
+      opacity: 0;
+    }
+    4% {
+      opacity: 1;
+    }
+    70% {
+      opacity: 0.8;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+
+  /* ---------- FIG. 04: an entangled pair. A thread of light joins A and B; whenever A's spin flips,
+     B's flips the other way at the same instant, and both flash as if just measured. ---------- */
+  .en-link {
+    fill: none;
+    stroke: #f9a8d4;
+    stroke-width: 2;
+    stroke-dasharray: 6 9;
+    animation: en-flow 1.2s linear infinite;
+  }
+
+  .en-link--glow {
+    stroke-width: 8;
+    stroke-dasharray: none;
+    stroke-opacity: 0.25;
+    filter: blur(4px);
+    animation: none;
+  }
+
+  @keyframes en-flow {
+    to {
+      stroke-dashoffset: -30;
+    }
+  }
+
+  .en-arrow {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .en-spin {
+    transform-origin: var(--o);
+    animation: en-flip 4s cubic-bezier(0.7, 0, 0.3, 1) infinite;
+  }
+
+  .en-b {
+    animation-name: en-flop;
+  }
+
+  @keyframes en-flip {
+    0%,
+    40% {
+      transform: rotate(0deg);
+    }
+    50%,
+    90% {
+      transform: rotate(180deg);
+    }
+    100% {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes en-flop {
+    0%,
+    40% {
+      transform: rotate(180deg);
+    }
+    50%,
+    90% {
+      transform: rotate(0deg);
+    }
+    100% {
+      transform: rotate(-180deg);
+    }
+  }
+
+  .en-ping {
+    fill: none;
+    stroke: #f472b6;
+    stroke-width: 2;
+    transform-origin: var(--o);
+    animation: en-ping 2s ease-out infinite;
+    animation-delay: 0.8s;
+  }
+
+  @keyframes en-ping {
+    0% {
+      transform: scale(34);
+      opacity: 0.9;
+    }
+    100% {
+      transform: scale(70);
+      opacity: 0;
+    }
+  }
+
+  .en-name {
+    text-anchor: middle;
+    font-size: 15px;
+    fill: #f9a8d4;
+  }
+
+  /* ---------- Controls on the figures: a small pill with a slider or a button ---------- */
+  .sx-ctl {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    z-index: 2;
+    display: flex;
+    translate: -50% 0;
+  }
+
+  .sx-range,
+  .sx-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--c) 65%, transparent);
+    background: rgb(5 6 15 / 0.86);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    color: var(--c);
+    white-space: nowrap;
+  }
+
+  .sx-range input {
+    width: min(34vw, 150px);
+    accent-color: var(--c);
+    cursor: pointer;
+  }
+
+  .sx-range output {
+    min-width: 7ch;
+    text-align: right;
+    color: #fff;
+  }
+
+  .sx-btn {
+    cursor: pointer;
+    transition:
+      background 0.25s ease,
+      color 0.25s ease;
+  }
+
+  .sx-btn:hover,
+  .sx-btn[aria-pressed='true'] {
+    background: var(--c);
+    color: #0a0a14;
+  }
+
+  .sx-btn:focus-visible,
+  .sx-range input:focus-visible {
+    outline: 2px solid var(--c);
+    outline-offset: 3px;
+  }
+
+  /* Figures that are off screen stand still, so six live figures never cost more than the ones you can see. */
+  .is-off,
+  .is-off *,
+  .is-off *::before,
+  .is-off *::after {
+    animation-play-state: paused !important;
+  }
+
+  /* ---------- FIG. 01 mass slider: a heavier hole is bigger and the disk turns faster ---------- */
+  .bh-hole,
+  .bh-arc {
+    scale: var(--k, 1);
+    transition: scale 0.3s ease;
+  }
+
+  .bh-disk i {
+    animation-duration: calc(7s / var(--k, 1));
+  }
+
+  .bh-disk b {
+    animation-duration: calc(3.6s / var(--k, 1));
+  }
+
+  /* ---------- FIG. 03 observed: the stripes are gone and each particle lands behind the slit it took ---------- */
+  .ds-bands,
+  .ds-eye,
+  .ds-beam,
+  .ds-hit--b {
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+
+  .ds-fr {
+    transition: opacity 0.5s ease;
+  }
+
+  .ds-eye path,
+  .ds-eye circle {
+    fill: none;
+    stroke: #fff;
+    stroke-width: 1.8;
+  }
+
+  .ds-eye circle {
+    fill: #fff;
+  }
+
+  .ds-beam {
+    fill: none;
+    stroke: #5eead4;
+    stroke-opacity: 0.45;
+    stroke-dasharray: 4 7;
+    animation: en-flow 1s linear infinite;
+  }
+
+  .is-observed .ds-fr,
+  .is-observed .ds-wave--2,
+  .is-observed .ds-hit--w {
+    display: none;
+  }
+
+  .is-observed .ds-bands,
+  .is-observed .ds-eye,
+  .is-observed .ds-beam {
+    opacity: 1;
+  }
+
+  .is-observed .ds-hit--b {
+    opacity: 0;
+    animation: ds-hit 6.5s ease-out infinite;
+    animation-delay: var(--d);
+  }
+
+  .ds-hit--b {
+    display: none;
+    fill: #eafffb;
+  }
+
+  .is-observed .ds-hit--b {
+    display: inline;
+  }
+
+  /* ---------- FIG. 04 measured by hand: A and B turn together, always opposite ---------- */
+  .en-ball {
+    cursor: pointer;
+  }
+
+  .is-manual .en-spin {
+    animation: none;
+    transition: transform 0.6s cubic-bezier(0.7, 0, 0.3, 1);
+  }
+
+  .is-manual .en-a {
+    transform: rotate(0deg);
+  }
+
+  .is-manual .en-b {
+    transform: rotate(180deg);
+  }
+
+  .is-manual.is-down .en-a {
+    transform: rotate(180deg);
+  }
+
+  .is-manual.is-down .en-b {
+    transform: rotate(0deg);
+  }
+
+  /* ---------- FIG. 05: two clocks. The moving one ticks γ times slower. ---------- */
+  .rl-face {
+    fill: rgb(10 12 28 / 0.9);
+    stroke: var(--c);
+    stroke-width: 2;
+  }
+
+  .rl-tick {
+    stroke: rgb(232 236 255 / 0.5);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .rl-hand {
+    stroke: #fff;
+    stroke-width: 3.2;
+    stroke-linecap: round;
+    transform-origin: var(--o);
+    animation: rl-turn 6s linear infinite;
+  }
+
+  .rl-hand--m {
+    stroke: var(--c);
+    animation-duration: calc(6s * var(--g, 1));
+  }
+
+  .rl-hub {
+    fill: #fff;
+  }
+
+  @keyframes rl-turn {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .rl-name {
+    text-anchor: middle;
+    letter-spacing: 0.14em;
+  }
+
+  .rl-read {
+    text-anchor: middle;
+    font-size: 14px;
+    fill: var(--c);
+  }
+
+  /* ---------- FIG. 06: space stretches. Every galaxy keeps its size and only drifts from the others. ---------- */
+  .bb-ring {
+    fill: none;
+    stroke: var(--c);
+    stroke-opacity: 0.2;
+    transform-origin: 200px 130px;
+    scale: var(--s, 1);
+  }
+
+  .bb-dot {
+    translate: calc(var(--dx) * var(--s, 1)) calc(var(--dy) * var(--s, 1));
+    opacity: clamp(0, calc(var(--s, 1) * 14), 1);
+  }
+
+  .bb-flash {
+    fill: #fff7d6;
+    filter: blur(6px);
+    transform-origin: 200px 130px;
+    scale: calc(1 + (1 - var(--s, 1)) * 6);
+    opacity: clamp(0, calc(1 - var(--s, 1) * 5), 1);
+  }
+
+  /* ---------- Rail: where you are among the figures (wide screens) ---------- */
+  .sx-rail {
+    position: fixed;
+    top: 50%;
+    right: 22px;
+    z-index: 5;
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+    align-items: flex-end;
+    translate: 0 -50%;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+  }
+
+  .sx-rail.is-on {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  @media (min-width: 1200px) {
+    .sx-rail {
+      display: flex;
+    }
+  }
+
+  .sx-rail a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .sx-rail a span {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: rgb(5 6 15 / 0.85);
+    border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+    color: var(--c);
+    opacity: 0;
+    translate: 8px 0;
+    transition:
+      opacity 0.25s ease,
+      translate 0.25s ease;
+  }
+
+  .sx-rail a b {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 22px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    font-weight: 500;
+    background: rgb(5 6 15 / 0.7);
+    transition:
+      background 0.25s ease,
+      color 0.25s ease,
+      border-color 0.25s ease;
+  }
+
+  .sx-rail a:hover span,
+  .sx-rail a.is-now span {
+    opacity: 1;
+    translate: 0 0;
+  }
+
+  .sx-rail a.is-now b {
+    background: var(--c);
+    border-color: var(--c);
+    color: #0a0a14;
+  }
+
+  .sx-rail a:focus-visible {
+    outline: 2px solid var(--c);
+    outline-offset: 3px;
+  }
+
+  .sx-ch {
+    scroll-margin-top: 70px;
+  }
+
+  /* ---------- The people, on a timeline ---------- */
+  .sx-people-wrap {
+    margin-top: clamp(80px, 12vw, 160px);
+  }
+
+  .sx-people-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin: 0 0 40px;
+    font-family: var(--font-display);
+    font-size: clamp(28px, 4vw, 48px);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .sx-people-title span {
+    padding: 4px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  .sx-line {
+    --spine: 30px;
+    position: relative;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The spine every year hangs on. */
+  .sx-line::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: var(--spine);
+    width: 2px;
+    translate: -50% 0;
+    background: linear-gradient(180deg, transparent, rgb(167 139 250 / 0.55) 4%, rgb(94 234 212 / 0.45) 96%, transparent);
+  }
+
+  .sx-p {
+    position: relative;
+    margin: 0 0 22px;
+    padding-left: calc(var(--spine) + 38px);
+  }
+
+  .sx-yr {
+    position: absolute;
+    top: 22px;
+    left: var(--spine);
+    z-index: 1;
+    translate: -50% 0;
+    padding: 3px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--c);
+    background: #070816;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    color: var(--c);
+    box-shadow: 0 0 18px -4px var(--c);
+  }
+
+  .sx-card {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 18px;
+    align-items: start;
+    padding: 20px 20px 20px 18px;
+    border-radius: 22px;
+    border: 1px solid var(--line);
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.04), rgb(255 255 255 / 0.01));
+    transition:
+      border-color 0.4s ease,
+      box-shadow 0.4s ease;
+  }
+
+  .sx-card:hover {
+    border-color: color-mix(in srgb, var(--c) 60%, transparent);
+    box-shadow: 0 30px 60px -30px color-mix(in srgb, var(--c) 55%, transparent);
+  }
+
+  @media (min-width: 900px) {
+    .sx-line {
+      --spine: 50%;
+    }
+
+    .sx-p {
+      width: calc(50% - 44px);
+      padding-left: 0;
+    }
+
+    .sx-p:nth-child(odd) {
+      margin-right: auto;
+    }
+
+    .sx-p:nth-child(even) {
+      margin-left: auto;
+    }
+
+    .sx-p:nth-child(odd) .sx-yr {
+      left: auto;
+      right: -44px;
+      translate: 50% 0;
+    }
+
+    .sx-p:nth-child(even) .sx-yr {
+      left: -44px;
+    }
+  }
+
+  /* A round lens: an orbit of light turns round the portrait; the photo warms up into colour on hover. */
+  .sx-portrait {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 96px;
+    aspect-ratio: 1;
+  }
+
+  .sx-ring {
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+    background: conic-gradient(from 0deg, var(--c), transparent 35%, var(--c) 60%, transparent 85%, var(--c));
+    mask: radial-gradient(closest-side, transparent calc(100% - 3px), #000 calc(100% - 2px));
+    animation: bh-spin 9s linear infinite;
+  }
+
+  .sx-initials,
+  .sx-portrait img {
+    position: absolute;
+    inset: 4px;
+    border-radius: 50%;
+  }
+
+  .sx-initials {
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c) 45%, #1a1d3a), #0b0d1e 75%);
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 800;
+    color: #fff;
+  }
+
+  .sx-portrait img {
+    width: calc(100% - 8px);
+    height: calc(100% - 8px);
+    object-fit: cover;
+    object-position: 50% 14%;
+    filter: grayscale(1) contrast(1.05);
+    transition: filter 0.5s ease;
+  }
+
+  .sx-card:hover .sx-portrait img {
+    filter: none;
+  }
+
+  .sx-p-body {
+    display: grid;
+    justify-items: start;
+    gap: 6px;
+    min-width: 0;
+  }
+
+  .sx-p-name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.2;
+  }
+
+  .sx-p-years {
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .sx-p-note {
+    margin: 2px 0 6px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .sx-formula {
+    max-width: 100%;
+    padding: 6px 12px;
+    border-radius: 10px;
+    border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+    background: color-mix(in srgb, var(--c) 10%, transparent);
+    font-family: var(--mono);
+    font-size: 14px;
+    color: var(--c);
+    text-shadow: 0 0 14px color-mix(in srgb, var(--c) 70%, transparent);
+    overflow-wrap: anywhere;
+  }
+
+  /* The topics a person belongs to, linking back up to their figure. */
+  .sx-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 6px 0 0;
+  }
+
+  .sx-tag {
+    padding: 3px 10px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--c);
+    text-decoration: none;
+    transition:
+      background 0.25s ease,
+      color 0.25s ease;
+  }
+
+  .sx-tag:hover,
+  .sx-tag:focus-visible {
+    background: var(--c);
+    color: #0a0a14;
+  }
+
+  @media (max-width: 560px) {
+    .sx-line {
+      --spine: 24px;
+    }
+
+    .sx-p {
+      padding-left: 56px;
+    }
+
+    .sx-card {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script>
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const items = document.querySelectorAll<HTMLElement>('[data-sx-reveal]');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          e.target.classList.add('is-in');
+          io.unobserve(e.target);
+        }
+      },
+      { rootMargin: '0px 0px -10% 0px' },
+    );
+    items.forEach((el) => io.observe(el));
+  } else {
+    items.forEach((el) => el.classList.add('is-in'));
+  }
+
+  // Figures and portraits that are off screen stand still.
+  const seen = new Set<Element>();
+  if ('IntersectionObserver' in window) {
+    const live = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          e.target.classList.toggle('is-off', !e.isIntersecting);
+          if (e.isIntersecting) seen.add(e.target);
+          else seen.delete(e.target);
+        }
+      },
+      { rootMargin: '120px 0px' },
+    );
+    document.querySelectorAll('.sx-fig, .sx-card').forEach((el) => {
+      el.classList.add('is-off');
+      live.observe(el);
+    });
+  }
+
+  const fig = (name: string) => document.querySelector<HTMLElement>(`[data-sx-fig="${name}"]`);
+
+  // FIG. 01: the mass slider.
+  const bhFig = fig('blackhole');
+  const mass = bhFig?.querySelector<HTMLInputElement>('[data-sx-mass]');
+  if (bhFig && mass) {
+    const bh = bhFig.querySelector<HTMLElement>('[data-sx-bh]')!;
+    const out = bhFig.querySelector<HTMLElement>('[data-sx-mass-out]')!;
+    mass.addEventListener('input', () => {
+      const k = Number(mass.value) / 100;
+      bh.style.setProperty('--k', String(k));
+      out.textContent = `×${k.toFixed(1)}`;
+    });
+  }
+
+  // FIG. 03: watching the slits.
+  const slits = fig('slits');
+  const watch = slits?.querySelector<HTMLButtonElement>('[data-sx-observe]');
+  if (slits && watch) {
+    const label = watch.querySelector<HTMLElement>('[data-sx-observe-label]')!;
+    watch.addEventListener('click', () => {
+      const on = slits.classList.toggle('is-observed');
+      watch.setAttribute('aria-pressed', String(on));
+      label.textContent = `OBSERVE · ${on ? 'ON' : 'OFF'}`;
+    });
+  }
+
+  // FIG. 04: measuring A turns B the other way, at once.
+  const pair = fig('entangle');
+  if (pair) {
+    pair.querySelectorAll('[data-sx-flip]').forEach((el) =>
+      el.addEventListener('click', () => {
+        pair.classList.add('is-manual');
+        pair.classList.toggle('is-down');
+      }),
+    );
+  }
+
+  // FIG. 05: the faster the moving clock, the slower its hand (γ = 1 / √(1 − v²)).
+  const rel = fig('relativity');
+  const speed = rel?.querySelector<HTMLInputElement>('[data-sx-speed]');
+  if (rel && speed) {
+    const out = rel.querySelector<HTMLElement>('[data-sx-speed-out]')!;
+    const read = rel.querySelector<SVGTextElement>('[data-sx-g]')!;
+    const set = () => {
+      const v = Number(speed.value) / 100;
+      const g = 1 / Math.sqrt(1 - v * v);
+      rel.style.setProperty('--g', g.toFixed(3));
+      out.textContent = `${v.toFixed(2)}c`;
+      read.textContent = `γ = ${g.toFixed(2)}`;
+    };
+    speed.addEventListener('input', set);
+    set();
+  }
+
+  // FIG. 06: the universe grows from a point; slide the age to scrub it, or let it play.
+  const bang = fig('bigbang');
+  const age = bang?.querySelector<HTMLInputElement>('[data-sx-age]');
+  if (bang && age) {
+    const out = bang.querySelector<HTMLElement>('[data-sx-age-out]')!;
+    const show = (s: number) => {
+      bang.style.setProperty('--s', s.toFixed(4));
+      out.textContent = `${(s * 13.8).toFixed(1)} Gyr`;
+    };
+    let auto = !still;
+    age.addEventListener('input', () => {
+      auto = false;
+      show(Number(age.value) / 1000);
+    });
+    if (auto) {
+      const grow = 9000;
+      const hold = 1800;
+      let t0 = 0;
+      let was = false;
+      const frame = (now: number) => {
+        if (!auto) return;
+        requestAnimationFrame(frame);
+        const on = seen.has(bang);
+        if (on && !was) t0 = now;
+        was = on;
+        if (!on) return;
+        const t = (now - t0) % (grow + hold);
+        const k = Math.min(1, t / grow);
+        const s = 0.015 + (1 - Math.pow(1 - k, 2.4)) * 0.985;
+        age.value = String(Math.round(s * 1000));
+        show(s);
+      };
+      requestAnimationFrame(frame);
+    } else {
+      show(Number(age.value) / 1000);
+    }
+  }
+
+  // The rail: lights the figure you are on.
+  const rail = document.querySelector<HTMLElement>('[data-sx-rail]');
+  const chapters = document.querySelector<HTMLElement>('[data-sx-chapters]');
+  if (rail && chapters && 'IntersectionObserver' in window) {
+    const dots = Array.from(rail.querySelectorAll<HTMLAnchorElement>('[data-sx-dot]'));
+    new IntersectionObserver((e) => rail.classList.toggle('is-on', e[0].isIntersecting), { rootMargin: '-25% 0px -25% 0px' }).observe(chapters);
+    const now = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          const i = Number(e.target.id.replace('sx-', '')) - 1;
+          dots.forEach((d, k) => d.classList.toggle('is-now', k === i));
+        }
+      },
+      { rootMargin: '-45% 0px -45% 0px' },
+    );
+    chapters.querySelectorAll('.sx-ch').forEach((c) => now.observe(c));
+  }
+</script>
