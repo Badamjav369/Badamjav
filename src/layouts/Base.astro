@@ -4,6 +4,8 @@ import '@fontsource-variable/onest';
 import '../styles/global.css';
 import MaterialDefs from '../components/MaterialDefs.astro';
 import { locales, localePath, type Locale } from '../i18n';
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 
 interface Props {
   title: string;
@@ -11,12 +13,17 @@ interface Props {
   lang?: string;
   /** Locale-independent path of this page ("/", "/work/x/"), used for hreflang links. */
   path?: string;
+  /** The picture shown when the link is shared (1200×630, in public/). Falls back to /og/og.jpg if the file is missing. */
+  image?: string;
 }
 
-const { title, description, lang = 'en', path } = Astro.props;
+const { title, description, lang = 'en', path, image } = Astro.props;
 // Search engines want full addresses for these links.
 const abs = (p: string) => new URL(p, Astro.site ?? Astro.url).href;
 const canonical = abs(Astro.url.pathname);
+// The share picture: the page's own if it exists in public/, otherwise the site's.
+const ogImage = abs(image && existsSync(join(process.cwd(), 'public', image)) ? image : '/og/og.jpg');
+const ogLocale = lang === 'mn' ? 'mn_MN' : 'en_US';
 ---
 
 <!doctype html>
@@ -48,6 +55,17 @@ const canonical = abs(Astro.url.pathname);
     <meta property="og:url" content={canonical} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
+    <meta property="og:site_name" content="Badamjav" />
+    <meta property="og:locale" content={ogLocale} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <link rel="sitemap" href="/sitemap.xml" />
     {
       path &&
         [

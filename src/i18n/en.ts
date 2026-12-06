@@ -43,7 +43,7 @@ export interface Project {
   /** Optional note shown instead of buttons, e.g. when the code is not public. */
   status?: string;
   /** The drawn icon on the project's slab on the home page (see ProjectIcon.astro). */
-  icon?: 'internship' | 'chat' | 'furniture';
+  icon?: 'internship' | 'chat' | 'furniture' | 'recipe';
   /** True while the project is only a plan: its architecture is shown as "how it will be built". */
   planned?: boolean;
   /** Optional short lists, e.g. what it will do and how it will earn. */
@@ -78,15 +78,34 @@ export interface Hobby {
   kind: 'science' | 'music' | 'anime' | 'games' | 'reading';
   name: string;
   note: string;
-  /** Heading over the favourites, e.g. "On repeat". */
+  /** Heading over the list on its page, e.g. "On repeat". */
   listTitle: string;
-  /** Opens its own page (a path like "/games/") instead of showing its favourites under the tiles. */
+  /** Its own page (a path like "/games/"), opened from its tile. */
   page?: string;
   /** Favourites: a title, a short line under it (composer, author, genre...) and an optional picture
    *  (poster, cover, icon or photo) in public/hobbies/. */
-  items: { title: string; meta?: string; image?: string; link?: string; note?: string; /** A gameplay screenshot shown behind the title on the games page's phone */ shot?: string; /** width ÷ height of the picture, so it keeps its whole shape on the page */ ratio?: number }[];
-  /** People behind it (science): a portrait in public/science/, their best-known result and its formula. */
-  people?: { name: string; years: string; note: string; formula: string; image?: string; /** indexes of the science topics they belong to, shown as chips */ topics?: number[] }[];
+  items: {
+    title: string;
+    meta?: string;
+    image?: string;
+    link?: string;
+    note?: string;
+    /** A gameplay screenshot shown behind the title on the games page's phone */
+    shot?: string;
+    /** width ÷ height of the picture, so it keeps its whole shape on the page */
+    ratio?: number;
+    /** Science: the topic's key formula, written in LaTeX (drawn with KaTeX when the site is built). */
+    tex?: string;
+    /** Science: how big the topic's world is, as a power of ten in metres (10^exp m), and what has that size.
+     *  The chapters are put in order of this size, smallest first. */
+    scale?: { exp: number; what: string };
+    /** Science: one number worth remembering, and what it means. */
+    fact?: { value: string; label: string };
+    /** Reading: the colours of the book's spine on the shelf (take them from the cover). */
+    spine?: { bg: string; ink: string };
+  }[];
+  /** People behind it (science): a portrait in public/science/, their best-known result and its formula (LaTeX). */
+  people?: { name: string; years: string; note: string; formula: string; image?: string; /** indexes of the science topics they belong to (their order in `items`) */ topics?: number[] }[];
 }
 
 const en = {
@@ -142,7 +161,7 @@ const en = {
     screens: 'Screens',
   },
 
-  // Three projects. Add more here as they are made.
+  // The projects, in the order of the stack. Add more here as they are made.
   projects: [
     {
       slug: 'internship-system',
@@ -169,8 +188,8 @@ const en = {
       ],
       links: [
         { label: 'Open the system', href: 'https://sims.badamjav070.workers.dev/' },
+        { label: 'GitHub', href: 'https://github.com/Badamjav369/Student-Internship-Management-System' },
       ],
-      status: 'Source code is not public',
       theme: {
         bg: 'linear-gradient(150deg, #3a2fc4 0%, #5b4cf0 48%, #8a7cf6 100%)',
         ink: '#ffffff',
@@ -287,7 +306,76 @@ const en = {
         { label: 'Dark mode', src: '/projects/monur/dark.webp' },
       ],
     },
+    {
+      slug: 'amttai',
+      name: 'Amttai',
+      tagline: 'What to eat today? Recipes for busy students.',
+      icon: 'recipe',
+      title: 'Amttai, a recipe site',
+      summary:
+        'A recipe site for students and busy people, built to answer “what should I eat today?” in a minute. Find a dish by time, calories or category, scale the ingredients to how many are eating, tick off the steps as you cook, save the ones you like and add your own. Recipes are translated between Mongolian and English automatically, cooks earn ranks and achievements, and a recipe can be promoted with a QPay payment.',
+      year: '2026',
+      role: 'Full stack, team project',
+      material: 'clay',
+      layers: [
+        { name: 'Client', detail: 'HTML, CSS, JS modules. No framework, no build', material: 'orange' },
+        { name: 'API', detail: 'Cloudflare Workers', material: 'glass' },
+        { name: 'Database', detail: 'Cloudflare D1 (SQLite), R2 for photos', material: 'ceramic' },
+        { name: 'Translation', detail: 'Workers AI, Mongolian ↔ English', material: 'chrome' },
+        { name: 'Payments', detail: 'QPay', material: 'clay' },
+      ],
+      facts: [
+        { value: '30+', label: 'API endpoints' },
+        { value: '13', label: 'database tables' },
+        { value: '100', label: 'automated tests' },
+        { value: '2', label: 'languages, translated automatically' },
+      ],
+      links: [
+        { label: 'Open Amttai', href: 'https://amttai.badamjav070.workers.dev/' },
+        { label: 'GitHub', href: 'https://github.com/Badamjav369/Amttai' },
+      ],
+      theme: {
+        bg: 'linear-gradient(140deg, #fff0dc 0%, #ffd7a6 42%, #ff9f40 100%)',
+        ink: '#3b1f08',
+        muted: 'rgba(59,31,8,0.74)',
+        accent: '#f26b0a',
+        onAccent: '#ffffff',
+        surface: '#fffaf4',
+        url: 'amttai.badamjav070.workers.dev',
+        frame: 'light',
+        glow: '#ff9f40',
+      },
+      screenshots: [
+        { label: 'Home: what to eat today, categories and the top cooks', src: '/projects/amttai/home.webp' },
+        { label: 'Phone: home', src: '/projects/amttai/phone-home.webp', device: 'phone' },
+        { label: 'All recipes, filtered by category', src: '/projects/amttai/recipes.webp' },
+        { label: 'A recipe: time, calories, ingredients for any number of people, steps to tick off', src: '/projects/amttai/recipe.webp' },
+        { label: 'Phone: a recipe', src: '/projects/amttai/phone-recipe.webp', device: 'phone' },
+        { label: 'Add a recipe: the form checks itself as you fill it in', src: '/projects/amttai/add-recipe.webp' },
+        { label: 'Profile: rank, achievements and my recipes', src: '/projects/amttai/profile.webp' },
+        { label: 'Dark mode', src: '/projects/amttai/dark.webp' },
+      ],
+    },
   ] satisfies Project[],
+
+  /** Words on the Science page itself (its topics and people are in `hobbies`). */
+  science: {
+    lead: 'From the nucleus of an atom to the edge of the visible universe: the ideas I keep coming back to, and the people behind them.',
+    scroll: 'Scroll to zoom out',
+    ideas: 'ideas',
+    people: 'scientists',
+    span: 'times bigger, first chapter to last',
+    fact: 'Worth knowing',
+    inChapter: 'People in this chapter',
+    mapHint: 'Point at an idea or a person to light up who belongs to what. Pick a person to read more.',
+    noTopic: 'Not in a chapter here, but far too important to leave out.',
+  },
+
+  /** Words on the Reading page itself (the books are in `hobbies`). */
+  reading: {
+    lampOff: 'Turn the lamp off',
+    lampOn: 'Turn the lamp on',
+  },
 
   outside: {
     title: 'Outside of code',
@@ -305,29 +393,87 @@ const en = {
       listTitle: 'Giants of science',
       page: '/science/',
       items: [
-        { title: 'Black holes', meta: 'Where gravity wins', note: 'So much mass packed into so little space that not even light gets out. Past the event horizon, space and time trade places.' },
-        { title: 'Quantum physics', meta: 'The rules of the very small', note: 'Energy comes in steps, particles are also waves, and nothing is settled until it is measured.' },
-        { title: 'Double-slit experiment', meta: 'One particle, two paths', note: 'Fire particles one by one at two slits and stripes build up on the screen, as if each went through both. Watch which slit, and the stripes vanish.' },
-        { title: 'Quantum entanglement', meta: 'Spooky action at a distance', note: 'Two particles share one state: measure one and you know the other at once, however far apart they are.' },
-        { title: 'Relativity', meta: 'Time is not the same for everyone', note: 'The faster you move, or the closer you are to a heavy mass, the slower your clock ticks next to someone far away. Light is the one thing everybody measures the same.' },
-        { title: 'The Big Bang', meta: 'Where everything began', note: 'About 13.8 billion years ago space itself was hot and dense, then it began to stretch. Galaxies are not flying through space: the space between them is growing.' },
+        {
+          title: 'Black holes',
+          meta: 'Where gravity wins',
+          note: 'So much mass packed into so little space that not even light gets out. Past the event horizon, space and time trade places.',
+          tex: 'r_s = \\frac{2GM}{c^2}',
+          scale: { exp: 13, what: 'Event horizon of M87*' },
+          fact: { value: '6.5 billion', label: 'times the mass of the Sun: M87*, the first black hole ever photographed (2019)' },
+        },
+        {
+          title: 'Quantum physics',
+          meta: 'The rules of the very small',
+          note: 'Energy comes in steps, particles are also waves, and nothing is settled until it is measured.',
+          tex: 'E_n = -\\frac{13.6\\,\\text{eV}}{n^2}',
+          scale: { exp: -10, what: 'Size of an atom' },
+          fact: { value: '−13.6 eV', label: 'the energy of the electron on the lowest step of a hydrogen atom' },
+        },
+        {
+          title: 'Double-slit experiment',
+          meta: 'One particle, two paths',
+          note: 'Fire particles one by one at two slits and stripes build up on the screen, as if each went through both. Watch which slit, and the stripes vanish.',
+          tex: 'd \\sin\\theta = m\\lambda',
+          scale: { exp: -6, what: 'Width of the slits' },
+          fact: { value: '60 atoms', label: 'in one C₆₀ molecule, and even that makes stripes, just like a single electron (1999)' },
+        },
+        {
+          title: 'Quantum entanglement',
+          meta: 'Spooky action at a distance',
+          note: 'Two particles share one state: measure one and you know the other at once, however far apart they are.',
+          tex: '|\\Psi\\rangle = \\tfrac{1}{\\sqrt{2}}\\left(|{\\uparrow\\downarrow}\\rangle - |{\\downarrow\\uparrow}\\rangle\\right)',
+          scale: { exp: 6, what: 'Distance between an entangled pair' },
+          fact: { value: '1,200 km', label: 'between two ground stations that shared entangled photons from the Micius satellite (2017)' },
+        },
+        {
+          title: 'Relativity',
+          meta: 'Time is not the same for everyone',
+          note: 'The faster you move, or the closer you are to a heavy mass, the slower your clock ticks next to someone far away. Light is the one thing everybody measures the same.',
+          tex: "\\Delta t' = \\frac{\\Delta t}{\\sqrt{1 - v^2/c^2}}",
+          scale: { exp: 7, what: 'Orbit of the GPS satellites' },
+          fact: { value: '38 µs', label: 'a day: how far GPS clocks run ahead of ours, corrected so the map on your phone stays right' },
+        },
+        {
+          title: 'The Big Bang',
+          meta: 'Where everything began',
+          note: 'About 13.8 billion years ago space itself was hot and dense, then it began to stretch. Galaxies are not flying through space: the space between them is growing.',
+          tex: 'v = H_0\\, d',
+          scale: { exp: 26, what: 'Edge of the observable universe' },
+          fact: { value: '2.7 K', label: 'the temperature of the Big Bang’s afterglow, which still fills the whole sky' },
+        },
+        {
+          title: 'Electromagnetism',
+          meta: 'Electricity and magnetism are one force',
+          note: 'A moving magnet drives a current through a wire, and a current makes a magnet. Every generator, motor and radio runs on this, and light itself is an electromagnetic wave.',
+          tex: 'c = \\frac{1}{\\sqrt{\\mu_0\\, \\varepsilon_0}}',
+          scale: { exp: 0, what: 'A magnet and a coil of wire' },
+          fact: { value: '299,792 km/s', label: 'the speed Maxwell worked out from electricity and magnetism alone, and it was the speed of light (1865)' },
+        },
+        {
+          title: 'Radioactivity',
+          meta: 'Atoms that change by themselves',
+          note: 'Some nuclei are unstable: they throw out particles and energy and turn into other elements. No one can say when one atom will decay, but half of any pile is gone after the same time, every time.',
+          tex: 'N(t) = N_0 \\left(\\tfrac{1}{2}\\right)^{t / T_{1/2}}',
+          scale: { exp: -14, what: 'Size of an atomic nucleus' },
+          fact: { value: '5,730 years', label: 'the half-life of carbon-14, the clock used to date old bones and wood' },
+        },
       ],
       people: [
-        { name: 'Galileo Galilei', years: '1564–1642', note: 'Turned the telescope to the sky and found the moons of Jupiter', formula: 's = ½gt²', image: '/science/galileo.webp', topics: [4] },
-        { name: 'Isaac Newton', years: '1643–1727', note: 'Laws of motion and universal gravitation', formula: 'F = G·m₁m₂ / r²', image: '/science/newton.webp', topics: [0] },
-        { name: 'Michael Faraday', years: '1791–1867', note: 'Electromagnetic induction, the root of every generator', formula: 'ε = −dΦ/dt', image: '/science/faraday.webp' },
-        { name: 'James Clerk Maxwell', years: '1831–1879', note: 'Electricity, magnetism and light in four equations', formula: '∇×E = −∂B/∂t', image: '/science/maxwell.webp', topics: [4] },
-        { name: 'Nikola Tesla', years: '1856–1943', note: 'Alternating current and the rotating magnetic field', formula: 'n = 120f / p', image: '/science/tesla.webp' },
-        { name: 'Max Planck', years: '1858–1947', note: 'Energy comes in quanta, the start of quantum theory', formula: 'E = hν', image: '/science/planck.webp', topics: [1] },
-        { name: 'Marie Curie', years: '1867–1934', note: 'Radioactivity, and the elements polonium and radium', formula: 'N = N₀·e^(−λt)', image: '/science/curie.webp' },
-        { name: 'Ernest Rutherford', years: '1871–1937', note: 'Found the atomic nucleus by firing particles at gold foil', formula: 'dσ/dΩ ∝ 1/sin⁴(θ/2)', image: '/science/rutherford.webp', topics: [1] },
-        { name: 'Albert Einstein', years: '1879–1955', note: 'Relativity, and light made of photons', formula: 'E = mc²', image: '/science/einstein.webp', topics: [4, 1, 3] },
-        { name: 'Niels Bohr', years: '1885–1962', note: 'The quantum model of the atom', formula: 'L = nħ', image: '/science/bohr.webp', topics: [1] },
-        { name: 'Erwin Schrödinger', years: '1887–1961', note: 'The wave equation of quantum mechanics', formula: 'iħ ∂ψ/∂t = Ĥψ', image: '/science/schrodinger.webp', topics: [1, 3] },
-        { name: 'Werner Heisenberg', years: '1901–1976', note: 'The uncertainty principle', formula: 'Δx·Δp ≥ ħ/2', image: '/science/heisenberg.webp', topics: [1] },
-        { name: 'Paul Dirac', years: '1902–1984', note: 'Merged quantum theory with relativity and predicted antimatter', formula: '(iγᵘ∂ᵤ − m)ψ = 0', image: '/science/dirac.webp', topics: [1] },
-        { name: 'Richard Feynman', years: '1918–1988', note: 'Quantum electrodynamics and Feynman diagrams', formula: '∫𝒟x · e^(iS/ħ)', image: '/science/feynman.webp', topics: [1, 2] },
-        { name: 'Stephen Hawking', years: '1942–2018', note: 'Black holes glow: Hawking radiation', formula: 'T = ħc³ / 8πGMk', image: '/science/hawking.webp', topics: [0, 5] },
+        { name: 'Galileo Galilei', years: '1564–1642', note: 'Turned the telescope to the sky and found the moons of Jupiter', formula: 's = \\tfrac{1}{2}\\,g t^2', image: '/science/galileo.webp', topics: [4] },
+        { name: 'Isaac Newton', years: '1643–1727', note: 'Laws of motion and universal gravitation', formula: 'F = G\\,\\frac{m_1 m_2}{r^2}', image: '/science/newton.webp', topics: [0] },
+        { name: 'Michael Faraday', years: '1791–1867', note: 'Electromagnetic induction, the root of every generator', formula: '\\varepsilon = -\\frac{d\\Phi_B}{dt}', image: '/science/faraday.webp', topics: [6] },
+        { name: 'James Clerk Maxwell', years: '1831–1879', note: 'Electricity, magnetism and light in four equations', formula: '\\nabla \\times \\mathbf{E} = -\\frac{\\partial \\mathbf{B}}{\\partial t}', image: '/science/maxwell.webp', topics: [6, 4] },
+        { name: 'Nikola Tesla', years: '1856–1943', note: 'Alternating current and the rotating magnetic field', formula: 'n = \\frac{120\\,f}{p}', image: '/science/tesla.webp', topics: [6] },
+        { name: 'Max Planck', years: '1858–1947', note: 'Energy comes in quanta, the start of quantum theory', formula: 'E = h\\nu', image: '/science/planck.webp', topics: [1] },
+        { name: 'Marie Curie', years: '1867–1934', note: 'Radioactivity, and the elements polonium and radium', formula: 'N = N_0\\, e^{-\\lambda t}', image: '/science/curie.webp', topics: [7] },
+        { name: 'Ernest Rutherford', years: '1871–1937', note: 'Found the atomic nucleus by firing particles at gold foil', formula: '\\frac{d\\sigma}{d\\Omega} \\propto \\frac{1}{\\sin^4(\\theta/2)}', image: '/science/rutherford.webp', topics: [7, 1] },
+        { name: 'Albert Einstein', years: '1879–1955', note: 'Relativity, and light made of photons', formula: 'E = mc^2', image: '/science/einstein.webp', topics: [4, 1, 3] },
+        { name: 'Niels Bohr', years: '1885–1962', note: 'The quantum model of the atom', formula: 'L = n\\hbar', image: '/science/bohr.webp', topics: [1] },
+        { name: 'Erwin Schrödinger', years: '1887–1961', note: 'The wave equation of quantum mechanics', formula: 'i\\hbar\\, \\frac{\\partial \\psi}{\\partial t} = \\hat{H}\\psi', image: '/science/schrodinger.webp', topics: [1, 3] },
+        { name: 'Werner Heisenberg', years: '1901–1976', note: 'The uncertainty principle', formula: '\\Delta x\\, \\Delta p \\ge \\frac{\\hbar}{2}', image: '/science/heisenberg.webp', topics: [1] },
+        { name: 'Paul Dirac', years: '1902–1984', note: 'Merged quantum theory with relativity and predicted antimatter', formula: '(i\\gamma^\\mu \\partial_\\mu - m)\\,\\psi = 0', image: '/science/dirac.webp', topics: [1] },
+        { name: 'Richard Feynman', years: '1918–1988', note: 'Quantum electrodynamics and Feynman diagrams', formula: '\\int \\mathcal{D}x\\; e^{iS/\\hbar}', image: '/science/feynman.webp', topics: [1, 2] },
+        { name: 'Stephen Hawking', years: '1942–2018', note: 'Black holes glow: Hawking radiation', formula: 'T = \\frac{\\hbar c^3}{8\\pi G M k_B}', image: '/science/hawking.webp', topics: [0, 5] },
       ],
     },
     {
@@ -391,12 +537,12 @@ const en = {
       listTitle: 'On my shelf',
       page: '/reading/',
       items: [
-        { title: 'Cosmos', meta: 'Carl Sagan', image: '/hobbies/cosmos.webp', ratio: 0.6601, note: 'A tour of the universe, and of our small place in it.' },
-        { title: 'The Headless Horseman', meta: 'Mayne Reid', image: '/hobbies/headless-horseman.webp', ratio: 0.6674, note: 'A frontier mystery set in Texas about a rider found without his head.' },
-        { title: 'Sapiens', meta: 'Yuval Noah Harari', image: '/hobbies/sapiens.webp', ratio: 0.6657, note: 'How humans came to run the planet, from fire and farms to money and machines.' },
-        { title: 'The Richest Man in Babylon', meta: 'George S. Clason', image: '/hobbies/richest-man-in-babylon.webp', ratio: 0.6667, note: 'Old parables from Babylon on how to keep money and make it work.' },
-        { title: 'The Alchemist', meta: 'Paulo Coelho', image: '/hobbies/alchemist.webp', ratio: 0.66, note: 'A shepherd chases a dream across the desert, and the road turns out to be the lesson.' },
-        { title: 'Rich Dad Poor Dad', meta: 'Robert Kiyosaki', image: '/hobbies/rich-dad-poor-dad.webp', ratio: 0.666, note: 'Money lessons from two fathers who lived by opposite rules.' },
+        { title: 'Cosmos', meta: 'Carl Sagan', image: '/hobbies/cosmos.webp', ratio: 0.6601, note: 'A tour of the universe, and of our small place in it.', spine: { bg: '#121528', ink: '#e8c36a' } },
+        { title: 'The Headless Horseman', meta: 'Mayne Reid', image: '/hobbies/headless-horseman.webp', ratio: 0.6674, note: 'A frontier mystery set in Texas about a rider found without his head.', spine: { bg: '#2a1a12', ink: '#e0473a' } },
+        { title: 'Sapiens', meta: 'Yuval Noah Harari', image: '/hobbies/sapiens.webp', ratio: 0.6657, note: 'How humans came to run the planet, from fire and farms to money and machines.', spine: { bg: '#efe8d8', ink: '#b3201c' } },
+        { title: 'The Richest Man in Babylon', meta: 'George S. Clason', image: '/hobbies/richest-man-in-babylon.webp', ratio: 0.6667, note: 'Old parables from Babylon on how to keep money and make it work.', spine: { bg: '#3a2d20', ink: '#e9d9ad' } },
+        { title: 'The Alchemist', meta: 'Paulo Coelho', image: '/hobbies/alchemist.webp', ratio: 0.66, note: 'A shepherd chases a dream across the desert, and the road turns out to be the lesson.', spine: { bg: '#e2531c', ink: '#ffd447' } },
+        { title: 'Rich Dad Poor Dad', meta: 'Robert Kiyosaki', image: '/hobbies/rich-dad-poor-dad.webp', ratio: 0.666, note: 'Money lessons from two fathers who lived by opposite rules.', spine: { bg: '#5a2c86', ink: '#ffd92e' } },
       ],
     },
   ] satisfies Hobby[],

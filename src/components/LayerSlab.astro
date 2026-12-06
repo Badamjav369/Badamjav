@@ -28,6 +28,7 @@ const tones = {
   internship: { left: '#8f46cf', right: '#a257e0', rim: '#b36fe8', top: 'url(#s-in-top)', ink: '#fff', opacity: 0.96 },
   chat: { left: '#8f9cdc', right: '#a3aee9', rim: '#b7c1f0', top: 'url(#s-ve-top)', ink: '#1f2757', opacity: 0.85 },
   furniture: { left: '#d4601a', right: '#e87626', rim: '#f6954a', top: 'url(#s-mo-top)', ink: '#fff', opacity: 0.96 },
+  recipe: { left: '#e8925a', right: '#f3a76c', rim: '#ffe0b8', top: 'url(#s-am-top)', ink: '#b25400', opacity: 0.9 },
 };
 const p = tones[tone as keyof typeof tones] ?? paint[material as keyof typeof paint] ?? paint.ceramic;
 const flat = `matrix(${140 / face} ${70 / face} ${-140 / face} ${70 / face} 160 16)`;

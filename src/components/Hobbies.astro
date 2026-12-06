@@ -3,7 +3,6 @@
  * "Outside of code": each hobby is a tile made of one of the site's materials,
  * with a hand-drawn icon on it that moves when you point at it.
  */
-import HobbyFavorites from './HobbyFavorites.astro';
 import { localePath, type Content, type Hobby, type Locale } from '../i18n';
 
 interface Props {
@@ -11,9 +10,6 @@ interface Props {
 }
 
 const { t } = Astro.props;
-const first = t.hobbies[0]?.kind;
-// Hobbies without a page of their own are tabs; when every hobby has a page there are no tabs and no panels.
-const tabbed = t.hobbies.filter((h) => !h.page);
 const locale = t.lang as Locale;
 
 // Which material each kind of tile is made of.
@@ -119,24 +115,14 @@ const rays = Array.from({ length: 14 }, (_, i) => {
     </defs>
   </svg>
 
-  <ul class="hobbies" role={tabbed.length ? 'tablist' : undefined} aria-label={t.outside.title} data-hobby-tabs>
+  <ul class="hobbies" aria-label={t.outside.title}>
     {
       t.hobbies.map((h) => {
-        // A hobby with its own page is a link to it; the others are tabs that show their favourites below.
-        const Tag = h.page ? 'a' : 'button';
-        const attrs = h.page
-          ? { href: localePath(locale, h.page) }
-          : {
-              type: 'button',
-              role: 'tab',
-              id: `hobby-tab-${h.kind}`,
-              'aria-controls': `hobby-panel-${h.kind}`,
-              'aria-selected': h.kind === first ? 'true' : 'false',
-              tabindex: h.kind === first ? 0 : -1,
-              'data-hobby-tab': h.kind,
-            };
+        // Each hobby opens its own page.
+        const Tag = h.page ? 'a' : 'div';
+        const attrs = h.page ? { href: localePath(locale, h.page) } : {};
         return (
-        <li class:list={['hobby', `hobby--${h.kind}`, { 'is-active': h.kind === first }]} role={tabbed.length ? 'presentation' : undefined}>
+        <li class:list={['hobby', `hobby--${h.kind}`]}>
           <Tag class="hobby-btn" {...attrs}>
           <div class={`tile tile--${tileFor[h.kind]} ${tileFor[h.kind] === 'orange' || tileFor[h.kind] === 'clay' ? 'grain' : ''}`}>
             <svg class="icon" viewBox="0 0 200 200" aria-hidden="true">
@@ -399,29 +385,6 @@ const rays = Array.from({ length: 14 }, (_, i) => {
     }
   </ul>
 
-  <!-- The chosen hobby's favourites. -->
-  {tabbed.length > 0 && (
-  <div class="fav-stage">
-    {
-      tabbed.map((h) => (
-        <section
-          class={`fav fav--${h.kind}`}
-          role="tabpanel"
-          id={`hobby-panel-${h.kind}`}
-          aria-labelledby={`hobby-tab-${h.kind}`}
-          hidden={h.kind !== first}
-          data-hobby-panel={h.kind}
-        >
-          <h3 class="fav-title">
-            {h.listTitle}
-            <span class="fav-count">{h.items.length}</span>
-          </h3>
-          <HobbyFavorites hobby={h} />
-        </section>
-      ))
-    }
-  </div>
-  )}
 </section>
 
 <style>
@@ -496,7 +459,7 @@ const rays = Array.from({ length: 14 }, (_, i) => {
       box-shadow 0.45s ease;
   }
 
-  .hobby:is(:hover, .is-active) .tile {
+  .hobby:hover .tile {
     transform: translateY(-8px);
     box-shadow:
       0 10px 0 var(--edge),
@@ -602,78 +565,6 @@ const rays = Array.from({ length: 14 }, (_, i) => {
   .hobby-btn:focus-visible .tile {
     outline: 3px solid var(--color-orange);
     outline-offset: 6px;
-  }
-
-  /* The chosen tile: lifted, with a small orange marker under its name. */
-  .hobby .hobby-name {
-    position: relative;
-  }
-
-  .hobby.is-active .hobby-name::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    bottom: -8px;
-    width: 26px;
-    height: 4px;
-    border-radius: 2px;
-    background: var(--color-orange);
-    animation: mark-in 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.4);
-  }
-
-  @keyframes mark-in {
-    from {
-      width: 0;
-    }
-  }
-
-  .hobby:not(.is-active) .tile {
-    filter: saturate(0.85);
-  }
-
-  .fav-stage {
-    margin-top: 64px;
-  }
-
-  .fav[hidden] {
-    display: none;
-  }
-
-  .fav {
-    animation: fav-in 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.1);
-  }
-
-  @keyframes fav-in {
-    from {
-      opacity: 0;
-      transform: translateY(16px);
-    }
-  }
-
-  .fav-title {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin: 0 0 24px;
-    font-family: var(--font-display);
-    font-size: clamp(1.3rem, 2.2vw, 1.8rem);
-    font-weight: 700;
-    letter-spacing: -0.03em;
-  }
-
-  .fav-count {
-    display: inline-grid;
-    place-items: center;
-    min-width: 28px;
-    height: 28px;
-    padding: 0 8px;
-    border-radius: 999px;
-    background: var(--color-surface);
-    font-family: var(--font-sans);
-    font-size: 13px;
-    font-weight: 700;
-    letter-spacing: 0;
-    color: var(--color-muted);
   }
 
   .hobby-name {
@@ -1477,32 +1368,6 @@ const rays = Array.from({ length: 14 }, (_, i) => {
 </style>
 
 <script>
-  for (const list of document.querySelectorAll<HTMLElement>('[data-hobby-tabs]')) {
-    const tabs = Array.from(list.querySelectorAll<HTMLButtonElement>('[data-hobby-tab]'));
-    const choose = (tab: HTMLButtonElement, focus = false) => {
-      for (const t of tabs) {
-        const on = t === tab;
-        t.setAttribute('aria-selected', String(on));
-        t.tabIndex = on ? 0 : -1;
-        t.closest('.hobby')?.classList.toggle('is-active', on);
-        const panel = document.getElementById(t.getAttribute('aria-controls') ?? '');
-        if (panel) panel.hidden = !on;
-      }
-      if (focus) tab.focus();
-    };
-    tabs.forEach((tab, i) => {
-      tab.addEventListener('click', () => choose(tab));
-      tab.addEventListener('keydown', (e) => {
-        const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
-        if (e.key === 'Home') choose(tabs[0], true);
-        else if (e.key === 'End') choose(tabs[tabs.length - 1], true);
-        else if (step) choose(tabs[(i + step + tabs.length) % tabs.length], true);
-        else return;
-        e.preventDefault();
-      });
-    });
-  }
-
   // Animate only the tiles that are in view.
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver(

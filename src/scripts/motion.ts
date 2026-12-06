@@ -73,7 +73,7 @@ function reveals() {
     });
   }
 
-  const blocks = '.block .shot, .points section, .next-bar, .work-list li';
+  const blocks = '.block .shot, .points section, .work-list li';
   ScrollTrigger.batch(blocks, {
     start: 'top 92%',
     once: true,
@@ -82,7 +82,7 @@ function reveals() {
   gsap.set(blocks, { y: 50, opacity: 0, scale: 0.97 });
 }
 
-/** The hobby tiles pop in one after another, lean toward the pointer, and each tab's list slides in. */
+/** The hobby tiles pop in one after another and lean toward the pointer. */
 function hobbies() {
   const tiles = '.hobbies > li';
   ScrollTrigger.batch(tiles, {
@@ -108,16 +108,6 @@ function hobbies() {
       });
       gsap.set(li, { transformPerspective: 800 });
     }
-  }
-
-  // Switching tabs: the newly shown list slides in.
-  for (const tab of all<HTMLElement>('[data-hobby-tabs] [role="tab"]')) {
-    tab.addEventListener('click', () => {
-      window.setTimeout(() => {
-        const rows = all('[data-hobby-panel]:not([hidden]) :is(.track-row, .shows li, .screen, .deck)');
-        gsap.from(rows, { y: 24, opacity: 0, duration: 0.6, stagger: 0.06, ease: 'power3.out', clearProps: 'transform' });
-      }, 30);
-    });
   }
 }
 

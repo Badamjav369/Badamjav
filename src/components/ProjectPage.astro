@@ -26,7 +26,7 @@ const path = `/work/${p.slug}/`;
 const nextHref = localePath(locale, `/work/${next.slug}/`);
 ---
 
-<Base title={`${p.title} | ${t.hero.name}`} description={p.summary} lang={t.lang} path={path}>
+<Base title={`${p.title} | ${t.hero.name}`} description={p.summary} lang={t.lang} path={path} image={`/og/${p.slug}.jpg`}>
   <div class="project">
     <aside class={`panel panel--${p.material} grain`}>
       <div class="panel-top">

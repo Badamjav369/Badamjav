@@ -1,11 +1,12 @@
 ---
 /**
  * A drawn icon of a project's app, in a 200 × 200 box: its front page on a laptop or phone, or the idea of the
- * app drawn as objects (Monur: an order card the admin confirms with a tick). It moves while its slab is pulled out of the stack.
+ * app drawn as objects (Monur: an order card the admin confirms with a tick; Amttai: a recipe on a phone whose steps
+ * tick themselves off while a bowl steams beside it). It moves while its slab is pulled out of the stack.
  * Its paint lives in <ProjectIconDefs />, which the page includes once.
  */
 interface Props {
-  icon: 'internship' | 'chat' | 'furniture';
+  icon: 'internship' | 'chat' | 'furniture' | 'recipe';
 }
 
 const { icon } = Astro.props;
@@ -127,6 +128,83 @@ const bits: [number, number, string][] = [
     </>
   )}
 
+  {icon === 'recipe' && (
+    <>
+      <ellipse cx="100" cy="182" rx="74" ry="7" fill="url(#s-shadow)" />
+      {/* The phone, showing a recipe: the dish, its time and stars, servings, and steps to tick off */}
+      <g transform="rotate(5 100 100)">
+        <rect x="62" y="14" width="78" height="166" rx="15" fill="url(#w-black)" />
+        <rect x="64.5" y="16.5" width="73" height="161" rx="12.5" fill="none" stroke="#fff" stroke-opacity="0.16" />
+        <rect x="68" y="20" width="66" height="154" rx="10" fill="#FFFAF4" />
+        <rect x="73" y="26" width="10" height="10" rx="3" fill="#FF9F40" />
+        <rect x="87" y="29" width="24" height="3.4" rx="1.7" fill="#3B1F08" opacity="0.75" />
+        {/* The dish, on a warm panel */}
+        <rect x="73" y="41" width="56" height="40" rx="7" fill="#FFD7A6" />
+        <path d="M73 70 a7 7 0 0 0 7 11 H122 a7 7 0 0 0 7 -7 V58 Q100 74 73 70 Z" fill="#FF9F40" opacity="0.55" />
+        <ellipse cx="101" cy="70" rx="17" ry="3.4" fill="#fff" opacity="0.9" />
+        <path d="M86 62 h30 a15 11 0 0 1 -30 0 z" fill="#fff" />
+        <path d="M86 62 h30" stroke="#F26B0A" stroke-width="1.6" stroke-linecap="round" />
+        <circle cx="93" cy="68" r="1.2" fill="#FFB59A" />
+        <circle cx="109" cy="68" r="1.2" fill="#FFB59A" />
+        <path d="M97 67.6 q4 3 8 0" fill="none" stroke="#F26B0A" stroke-width="1.3" stroke-linecap="round" />
+        <g class="am-steam am-steam--in" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round">
+          <path d="M95 58 c-2 -2 2 -3.5 0 -6" />
+          <path d="M101 57 c-2 -2.2 2 -4 0 -7.4" />
+          <path d="M107 58 c-2 -2 2 -3.5 0 -6" />
+        </g>
+        {/* Title, time and stars */}
+        <rect x="73" y="87" width="40" height="5" rx="2.5" fill="#3B1F08" />
+        <rect x="73" y="96" width="22" height="8" rx="4" fill="#FFF0DC" />
+        <rect x="76" y="99" width="16" height="2.4" rx="1.2" fill="#B25400" opacity="0.7" />
+        <rect x="98" y="96" width="18" height="8" rx="4" fill="#FFF0DC" />
+        <path d="M101.6 98.2 l0.9 1.8 l2 0.3 l-1.45 1.4 l0.35 2 l-1.8 -0.95 l-1.8 0.95 l0.35 -2 l-1.45 -1.4 l2 -0.3 Z" fill="#FF9F40" />
+        <rect x="106" y="99" width="7" height="2.4" rx="1.2" fill="#B25400" opacity="0.7" />
+        {/* Servings: 2 becomes 4, and every amount follows */}
+        <rect x="73" y="109" width="56" height="12" rx="6" fill="#fff" stroke="#F3D9B8" />
+        <circle cx="80" cy="115" r="3.6" fill="#FFF0DC" />
+        <rect x="78.4" y="114.4" width="3.2" height="1.2" rx="0.6" fill="#B25400" />
+        <circle class="am-plus" cx="122" cy="115" r="3.6" fill="#F26B0A" />
+        <path d="M120.4 115 h3.2 M122 113.4 v3.2" stroke="#fff" stroke-width="1.2" stroke-linecap="round" />
+        <g font-family="Unbounded, sans-serif" font-weight="800" font-size="6.4" fill="#3B1F08" text-anchor="middle">
+          <text class="am-two" x="101" y="117.4">2</text>
+          <text class="am-four" x="101" y="117.4">4</text>
+        </g>
+        {/* Steps, ticked off one after another */}
+        {[0, 1, 2].map((k) => (
+          <g class={`am-step am-step-${k}`}>
+            <circle cx="78" cy={133 + k * 12} r="3.6" fill="#fff" stroke="#F3D9B8" stroke-width="1.2" />
+            <circle class="am-done" cx="78" cy={133 + k * 12} r="3.6" fill="#F26B0A" />
+            <path class="am-tick" d={`M76.2 ${133 + k * 12} l1.3 1.3 l2.6 -2.8`} fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" pathLength="10" />
+            <rect class="am-line" x="85" y={131.6 + k * 12} width={k === 1 ? 32 : 40} height="3" rx="1.5" fill="#3B1F08" opacity="0.55" />
+          </g>
+        ))}
+        <rect x="73" y="160" width="56" height="9" rx="4.5" fill="#F26B0A" />
+        <rect x="90" y="163.4" width="22" height="2.4" rx="1.2" fill="#fff" />
+        <path d="M68 20 L104 20 L80 174 L68 174 Z" fill="#fff" opacity="0.06" />
+      </g>
+      {/* A steaming bowl beside the phone */}
+      <g class="am-bowl">
+        <ellipse cx="38" cy="166" rx="26" ry="5" fill="#E3C9A5" />
+        <path d="M14 140 h48 a24 21 0 0 1 -48 0 z" fill="#fff" stroke="#F3D9B8" stroke-width="1.4" />
+        <path d="M14 140 h48" stroke="#FF9F40" stroke-width="3" stroke-linecap="round" />
+        <ellipse cx="38" cy="140" rx="22" ry="3" fill="#FFB866" />
+        <circle cx="29" cy="139" r="2.4" fill="#7BB661" />
+        <circle cx="45" cy="138.6" r="2" fill="#E8543A" />
+        <circle cx="37" cy="138" r="1.8" fill="#FFE08A" />
+        <g class="am-steam" fill="none" stroke="#B25400" stroke-opacity="0.45" stroke-width="2.2" stroke-linecap="round">
+          <path d="M30 131 c-3 -3 3 -5 0 -9" />
+          <path d="M38 129 c-3 -3.4 3 -6 0 -11" />
+          <path d="M46 131 c-3 -3 3 -5 0 -9" />
+        </g>
+      </g>
+      {/* Saved: a heart pops up */}
+      <g class="am-heart">
+        <circle cx="160" cy="54" r="15" fill="#fff" stroke="#F3D9B8" stroke-width="1.4" />
+        <path d="M160 61 l-7.2 -7 a4.3 4.3 0 0 1 7.2 -4.8 a4.3 4.3 0 0 1 7.2 4.8 Z" fill="#FF5D8F" />
+      </g>
+    </>
+  )}
+
   {icon === 'furniture' && (
     <>
       <ellipse cx="100" cy="178" rx="86" ry="7" fill="url(#s-shadow)" />
@@ -179,7 +257,11 @@ const bits: [number, number, string][] = [
   .mo-stack,
   .mo-done,
   .mo-new,
-  .mo-ping {
+  .mo-ping,
+  .am-steam,
+  .am-heart,
+  .am-plus,
+  .am-done {
     transform-box: fill-box;
   }
 
@@ -480,6 +562,147 @@ const bits: [number, number, string][] = [
     94%,
     100% {
       transform: translate(0, 0);
+    }
+  }
+
+  /* Recipe: the bowl steams, servings go from 2 to 4, the steps tick themselves off, the recipe is saved with a heart. */
+  .am-steam {
+    transform-origin: 50% 100%;
+    opacity: 0.55;
+  }
+
+  .am-heart,
+  .am-plus,
+  .am-done {
+    transform-origin: center;
+  }
+
+  .am-heart {
+    transform: scale(0.85);
+    transition: transform 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.6);
+  }
+
+  .am-done {
+    transform: scale(0);
+  }
+
+  .am-tick {
+    stroke-dasharray: 10;
+    stroke-dashoffset: 10;
+  }
+
+  .am-four {
+    opacity: 0;
+  }
+
+  .am-two,
+  .am-four,
+  .am-line {
+    transition: opacity 0.3s ease;
+  }
+
+  :global(.is-active) .pi--recipe .am-steam {
+    animation: pi-am-steam 1.8s ease-in-out infinite;
+  }
+
+  :global(.is-active) .pi--recipe .am-steam--in {
+    animation-delay: 0.5s;
+  }
+
+  :global(.is-active) .pi--recipe .am-heart {
+    transform: scale(1.08) rotate(-6deg);
+  }
+
+  :global(.is-active) .pi--recipe .am-plus {
+    animation: pi-press 0.5s ease-out 0.2s;
+  }
+
+  :global(.is-active) .pi--recipe .am-two {
+    opacity: 0;
+    transition-delay: 0.35s;
+  }
+
+  :global(.is-active) .pi--recipe .am-four {
+    opacity: 1;
+    transition-delay: 0.35s;
+  }
+
+  :global(.is-active) .pi--recipe .am-done {
+    animation: pi-am-done 3.6s ease-out infinite;
+  }
+
+  :global(.is-active) .pi--recipe .am-tick {
+    animation: pi-am-tick 3.6s ease-out infinite;
+  }
+
+  :global(.is-active) .pi--recipe .am-line {
+    animation: pi-am-line 3.6s ease-out infinite;
+  }
+
+  :global(.is-active) .pi--recipe .am-step-1 * {
+    animation-delay: 0.6s;
+  }
+
+  :global(.is-active) .pi--recipe .am-step-2 * {
+    animation-delay: 1.2s;
+  }
+
+  @keyframes pi-am-steam {
+    0% {
+      transform: translateY(2px) scaleY(0.8);
+      opacity: 0;
+    }
+    40% {
+      opacity: 0.85;
+    }
+    100% {
+      transform: translateY(-6px) scaleY(1.1);
+      opacity: 0;
+    }
+  }
+
+  @keyframes pi-am-done {
+    0%,
+    8% {
+      transform: scale(0);
+    }
+    16%,
+    84% {
+      transform: scale(1);
+    }
+    94%,
+    100% {
+      transform: scale(0);
+    }
+  }
+
+  @keyframes pi-am-tick {
+    0%,
+    12% {
+      stroke-dashoffset: 10;
+    }
+    22%,
+    84% {
+      stroke-dashoffset: 0;
+    }
+    94%,
+    100% {
+      stroke-dashoffset: 10;
+    }
+  }
+
+  @keyframes pi-am-line {
+    0%,
+    12% {
+      opacity: 0.55;
+    }
+    22%,
+    84% {
+      opacity: 0.18;
+    }
+    94%,
+    100% {
+      opacity: 0.55;
     }
   }
 </style>
