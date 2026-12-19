@@ -134,8 +134,11 @@ const en = {
     name: 'Badamjav', // placeholder: your name
     greeting: 'Hi, I’m',
     role: 'Fullstack web developer · Ulaanbaatar',
-    intro: 'I am a fullstack developer who builds websites from the first idea to launch. I also have a range of hobbies.',
+    intro: 'I build web systems end to end, from the database and API to the interface, and put them into production.',
+    /** A small note above the name. Leave it empty ('') to hide it. */
+    status: 'Open to work',
     primaryCta: 'See my work',
+    cvCta: 'Download CV',
     secondaryCta: 'Outside of code',
   },
 
@@ -143,6 +146,14 @@ const en = {
     label: 'Dark mode',
     controls: 'Display and language',
   },
+
+  /** The CV people can download (a PDF in public/cv/). */
+  cv: {
+    href: '/cv/Badamjav-CV.pdf',
+    /** The file name it is saved under. */
+    fileName: 'Badamjav-Enkhjargal-CV.pdf',
+  },
+
 
   work: {
     title: 'Work',
@@ -368,6 +379,8 @@ const en = {
     fact: 'Worth knowing',
     inChapter: 'People in this chapter',
     mapHint: 'Point at an idea or a person to light up who belongs to what. Pick a person to read more.',
+    /** The same hint on a touch screen, where the map scrolls sideways. */
+    mapHintTouch: 'Swipe the map sideways. Tap an idea or a person to see who belongs to what.',
     noTopic: 'Not in a chapter here, but far too important to leave out.',
   },
 
@@ -554,6 +567,7 @@ const en = {
       { label: 'GitHub', href: 'https://github.com/Badamjav369' },
       { label: 'LinkedIn', href: 'https://www.linkedin.com/in/энхжаргал-бадамжав-7995b8405' },
     ],
+    cv: 'CV (PDF)',
     built: 'Built with Astro',
   },
 

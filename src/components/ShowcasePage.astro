@@ -180,8 +180,16 @@ const vars = [
                 );
               })}
             </div>
-            {restPhones.length > 0 && (
+            {(restPhones.length > 0 || filler) && (
               <div class="sc-phones">
+                {filler && (
+                  <figure class="sc-shot sc-shot--phone sc-shot--narrow-only" data-sc-reveal>
+                    <div class="frame frame--phone">
+                      <img src={filler.src} alt={filler.label} width="780" height="1688" loading="lazy" />
+                    </div>
+                    <figcaption>{filler.label}</figcaption>
+                  </figure>
+                )}
                 {restPhones.map((s) => (
                   <figure class="sc-shot sc-shot--phone" data-sc-reveal>
                     <div class="frame frame--phone">
@@ -656,6 +664,106 @@ const vars = [
   .sc-shot--fill {
     justify-self: center;
     align-self: center;
+  }
+
+  /* The phone shown beside a wide screen moves into the row of phones on narrow screens. */
+  .sc-shot--narrow-only {
+    display: none;
+  }
+
+  /* Phones and small tablets: the screens become a row to swipe through, one at a time,
+     with the edge of the next one showing so it is clear there is more. */
+  @media (max-width: 859px) {
+    .sc-screens {
+      padding-top: 64px;
+    }
+
+    .sc-section-title {
+      margin-bottom: 20px;
+    }
+
+    .sc-gallery,
+    .sc-phones {
+      display: flex;
+      flex-wrap: nowrap;
+      justify-content: flex-start;
+      gap: 14px;
+      margin-inline: -20px;
+      padding: 4px 20px 12px;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scroll-snap-type: x mandatory;
+      scroll-padding-inline: 20px;
+      scrollbar-width: none;
+    }
+
+    .sc-gallery::-webkit-scrollbar,
+    .sc-phones::-webkit-scrollbar {
+      display: none;
+    }
+
+    .sc-gallery {
+      align-items: flex-start;
+    }
+
+    .sc-pair {
+      display: contents;
+    }
+
+    .sc-pair .sc-shot--fill {
+      display: none;
+    }
+
+    .sc-shot--narrow-only {
+      display: block;
+    }
+
+    /* A single phone sits in the middle rather than at the start of an empty row. */
+    .sc-phones:has(> .sc-shot:only-of-type) {
+      justify-content: center;
+    }
+
+    .sc-gallery .sc-shot {
+      flex: 0 0 86%;
+      scroll-snap-align: start;
+    }
+
+    .sc-gallery .sc-shot--phone,
+    .sc-phones .sc-shot--phone {
+      flex: 0 0 min(58%, 240px);
+      width: auto;
+      scroll-snap-align: start;
+    }
+
+    .sc-phones {
+      margin-top: 36px;
+    }
+
+    .sc-shot figcaption {
+      margin-top: 10px;
+      font-size: 13px;
+      line-height: 1.4;
+    }
+  }
+
+  @media (max-width: 600px) {
+    .sc-hero-grid {
+      gap: 40px;
+    }
+
+    .sc-summary {
+      font-size: 1rem;
+    }
+
+    .sc-ctas .btn {
+      flex: 1 1 auto;
+      padding-inline: 20px;
+      white-space: nowrap;
+    }
+
+    .sc-built {
+      padding-block: 64px;
+    }
   }
 
   /* ---------- How it is built ---------- */

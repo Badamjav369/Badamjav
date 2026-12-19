@@ -240,10 +240,9 @@ const sfx = ['ゴゴゴ', 'ドン!', 'ババッ', 'ズバッ', 'ドドド'];
     grid-auto-rows: 8px;
   }
 
-  @media (min-width: 520px) {
-    .an-page {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+  /* Two posters side by side even on a phone, so the wall is half as long to scroll. */
+  .an-page {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   @media (min-width: 900px) {
@@ -449,6 +448,32 @@ const sfx = ['ゴゴゴ', 'ドン!', 'ババッ', 'ズバッ', 'ドドド'];
   @keyframes an-rays {
     to {
       transform: scale(1) rotate(1turn);
+    }
+  }
+  @media (max-width: 519px) {
+    .an-page {
+      column-gap: 12px;
+    }
+
+    .an-cap b {
+      min-width: 30px;
+      font-size: 12px;
+    }
+
+    .an-cap-t {
+      padding: 6px 8px;
+    }
+
+    .an-cap-t i {
+      font-size: 12px;
+    }
+
+    .an-cap-t small {
+      font-size: 10.5px;
+    }
+
+    .an-sfx {
+      font-size: 26px;
     }
   }
 </style>

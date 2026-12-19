@@ -370,12 +370,12 @@ const rays = Array.from({ length: 14 }, (_, i) => {
                 </>
               )}
             </svg>
+          </div>
             {h.page && (
               <span class="hobby-go" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
               </span>
             )}
-          </div>
           <span class="hobby-name">{h.name}</span>
           <span class="hobby-note">{h.note}</span>
           </Tag>
@@ -427,21 +427,6 @@ const rays = Array.from({ length: 14 }, (_, i) => {
   /* A loose, staggered line instead of a grid. */
   .hobby:nth-child(even) {
     margin-top: 36px;
-  }
-
-  @media (max-width: 600px) {
-    .hobbies {
-      gap: 40px 16px;
-    }
-
-    .hobby {
-      flex: 0 1 calc(50% - 8px);
-      max-width: none;
-    }
-
-    .hobby:nth-child(even) {
-      margin-top: 28px;
-    }
   }
 
   /* The tile: a thick plate of material with an edge underneath. */
@@ -518,6 +503,7 @@ const rays = Array.from({ length: 14 }, (_, i) => {
   }
 
   .hobby-btn {
+    position: relative;
     display: block;
     width: 100%;
     padding: 0;
@@ -1364,6 +1350,95 @@ const rays = Array.from({ length: 14 }, (_, i) => {
      looking at another section (the script below switches `is-off` on and off). */
   .hobby.is-off :is(.icon, .icon *) {
     animation-play-state: paused !important;
+  }
+  /* Phones: one hobby per row, a small tile beside its name and line, like a list in an app. */
+  @media (max-width: 600px) {
+    .hobbies {
+      flex-direction: column;
+      flex-wrap: nowrap;
+      gap: 0;
+      margin-top: 32px;
+    }
+
+    .hobby {
+      flex: none;
+      max-width: none;
+      border-bottom: 1px solid var(--color-line);
+    }
+
+    .hobby:last-child {
+      border-bottom: 0;
+    }
+
+    .hobby:nth-child(even) {
+      margin-top: 0;
+    }
+
+    .hobby-btn {
+      display: grid;
+      grid-template-columns: 84px minmax(0, 1fr) 20px;
+      grid-template-rows: auto auto;
+      column-gap: 18px;
+      align-items: center;
+      padding: 18px 0 22px;
+    }
+
+    .hobby-btn .tile {
+      grid-row: 1 / 3;
+      margin: 0;
+      border-radius: 22px;
+      box-shadow:
+        0 6px 0 var(--edge),
+        0 16px 26px -14px rgb(0 0 0 / 0.4);
+    }
+
+    .tile--glass {
+      box-shadow:
+        inset 0 1px 0 #ffffff,
+        inset 0 0 0 1px rgb(255 255 255 / 0.8),
+        0 6px 0 var(--edge),
+        0 16px 26px -14px rgb(0 0 0 / 0.3);
+    }
+
+    .hobby-name {
+      grid-column: 2;
+      align-self: end;
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .hobby-note {
+      grid-column: 2;
+      align-self: start;
+      max-width: none;
+      margin-top: 4px;
+      font-size: 14px;
+    }
+
+    /* The round arrow on the tile becomes a plain chevron at the end of the row. */
+    .hobby-go {
+      position: static;
+      grid-column: 3;
+      grid-row: 1 / 3;
+      width: 20px;
+      height: 20px;
+      background: none;
+      box-shadow: none;
+      color: var(--color-soft);
+      /* The diagonal arrow turns to point along the row. */
+      transform: rotate(45deg);
+    }
+
+    .hobby-btn:hover .hobby-go,
+    .hobby-btn:focus-visible .hobby-go {
+      background: none;
+      color: var(--color-orange);
+      transform: rotate(45deg) translate(2px, -2px);
+    }
+
+    .hobby:hover .tile {
+      transform: none;
+    }
   }
 </style>
 

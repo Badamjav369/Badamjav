@@ -15,6 +15,7 @@ const year = new Date().getFullYear();
     <h2 class="contact-title">{t.contact.title}</h2>
     <div class="contact-links">
       <a class="btn btn--orange" href={`mailto:${t.contact.email}`}>{t.contact.email}</a>
+      <a class="btn btn--outline" href={t.cv.href} download={t.cv.fileName}>{t.contact.cv}</a>
       {
         t.contact.links.map((l) => (
           <a class="btn btn--outline" href={l.href} target="_blank" rel="noopener noreferrer">
@@ -91,6 +92,13 @@ const year = new Date().getFullYear();
   }
 
   @media (max-width: 600px) {
+    /* Small enough that each word fits on its line whole. */
+    .contact-title {
+      font-size: clamp(2.6rem, 12.5vw, 4rem);
+      overflow-wrap: normal;
+      word-break: normal;
+    }
+
     .contact-links {
       width: 100%;
     }
@@ -99,8 +107,10 @@ const year = new Date().getFullYear();
       flex: 1 1 100%;
     }
 
+    /* CV, GitHub and LinkedIn share one row under the email. */
     .contact-links .btn--outline {
-      flex: 1 1 calc(50% - 6px);
+      flex: 1 1 0;
+      padding-inline: 12px;
     }
   }
 </style>

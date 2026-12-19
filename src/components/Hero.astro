@@ -52,6 +52,14 @@ const techs = {
   <div class="hero-spacer" aria-hidden="true"></div>
   <div class="wrap hero-body">
     <div class="hero-copy">
+      {
+        t.hero.status && (
+          <p class="hero-status" data-hero-in>
+            <span class="status-dot" aria-hidden="true"></span>
+            {t.hero.status}
+          </p>
+        )
+      }
       <h1 class="hero-title">
         <span class="hero-hi" data-hero-in>
           <svg class="hi-mark" width="28" height="18" viewBox="0 0 28 18" aria-hidden="true">
@@ -71,8 +79,10 @@ const techs = {
       <!-- The role and the city, set apart by a small rhombus (the shape of every layer on the right). -->
       <p class="hero-role" data-hero-in>
         <span>{roleTitle}</span>
-        <svg class="role-gem" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0 10 5 5 10 0 5Z"></path></svg>
-        <span>{roleCity}</span>
+        <span class="role-city">
+          <svg class="role-gem" width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 0 10 5 5 10 0 5Z"></path></svg>
+          <span>{roleCity}</span>
+        </span>
       </p>
 
       <p class="hero-intro" data-hero-in>{t.hero.intro}</p>
@@ -83,7 +93,12 @@ const techs = {
             <path d="M12 5v14M6 13l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
           </svg>
         </a>
-        <a class="btn btn--soft" href="#outside">{t.hero.secondaryCta}</a>
+        <a class="btn btn--soft" href={t.cv.href} download={t.cv.fileName}>
+          <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 4v11M7 10l5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          {t.hero.cvCta}
+        </a>
       </div>
     </div>
 
@@ -335,6 +350,46 @@ const techs = {
     container-type: inline-size;
   }
 
+  /* A quiet "open to work" note above the greeting. */
+  .hero-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    margin: 0 0 22px;
+    padding: 6px 14px 6px 12px;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--color-ink) 12%, transparent);
+    background: color-mix(in srgb, var(--color-paper) 70%, transparent);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--color-muted);
+  }
+
+  .status-dot {
+    position: relative;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #22b35e;
+  }
+
+  .status-dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: inherit;
+    animation: ping 2.4s ease-out infinite;
+  }
+
+  @keyframes ping {
+    70%,
+    100% {
+      transform: scale(2.6);
+      opacity: 0;
+    }
+  }
+
   .hero-title {
     margin: 0;
     font-family: var(--font-display);
@@ -418,7 +473,11 @@ const techs = {
     color: var(--color-ink);
   }
 
-  .hero-role span:last-child {
+  /* The rhombus stays with the city, so a narrow screen breaks the line before it, never after. */
+  .role-city {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
     color: var(--color-muted);
   }
 
@@ -480,7 +539,8 @@ const techs = {
   }
 
   .hero-ctas .btn--soft {
-    padding: 0 30px;
+    gap: 10px;
+    padding: 0 30px 0 24px;
     border: 1px solid color-mix(in srgb, var(--color-ink) 22%, transparent);
     background: transparent;
   }
@@ -651,6 +711,58 @@ const techs = {
     }
   }
 
+  /* ---------- Phones ---------- */
+  @media (max-width: 600px) {
+    .hero-body {
+      gap: 8px;
+      padding-block: 20px 40px;
+    }
+
+    .hero-status {
+      margin-bottom: 18px;
+    }
+
+    .hero-role {
+      gap: 6px 10px;
+      margin-top: 18px;
+      font-size: 11.5px;
+      letter-spacing: 0.12em;
+    }
+
+    .role-city {
+      gap: 10px;
+    }
+
+    .hero-intro {
+      font-size: 1.05rem;
+    }
+
+    /* Two full-width buttons, one under the other, easy to reach with a thumb. */
+    .hero-ctas {
+      gap: 10px;
+      margin-top: 28px;
+    }
+
+    .hero-ctas .btn {
+      flex: 1 1 100%;
+      min-height: 54px;
+    }
+
+    .hero-ctas .btn--orange {
+      justify-content: space-between;
+    }
+
+    /* The layers are a picture here, not the content: smaller, so the projects come sooner. */
+    .hero-art {
+      width: min(72%, 250px);
+      margin-top: 12px;
+    }
+
+    .art-sphere {
+      width: 48px;
+    }
+  }
+
   /* Nothing in the hero moves while it is off screen. */
   .hero.is-off,
   .hero.is-off :global(*) {
@@ -664,6 +776,7 @@ const techs = {
     }
 
     .glow,
+    .status-dot::after,
     :global(.tool),
     .art-sphere,
     .float {

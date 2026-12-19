@@ -90,6 +90,23 @@ const dotTo = last.top + 2 * HH;
   }
 </svg>
 
+<!-- Phones: the same layers as a list, each with a small slab of its material, so nothing runs past the edge. -->
+<ol class="arch-list">
+  {
+    rows.map((r, k) => (
+      <li class="arch-row">
+        <svg class="arch-mini" viewBox={`-10 -10 ${2 * HW + 20} ${2 * HH + D + 20}`} aria-hidden="true">
+          <Slab material={r.material} size={S} depth={D} />
+        </svg>
+        <span class="arch-row-text">
+          <span class="arch-row-name">{r.name}</span>
+          <span class="arch-row-detail">{r.detail}</span>
+        </span>
+      </li>
+    ))
+  }
+</ol>
+
 <style>
   .arch {
     display: block;
@@ -125,6 +142,68 @@ const dotTo = last.top + 2 * HH;
 
   .arch-detail--narrow {
     display: none;
+  }
+
+  .arch-list {
+    display: none;
+  }
+
+  /* Phones: the list takes the diagram's place. A dashed line joins the slabs, top to bottom. */
+  @media (max-width: 600px) {
+    .arch {
+      display: none;
+    }
+
+    .arch-list {
+      position: relative;
+      display: grid;
+      gap: 6px;
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .arch-list::before {
+      content: '';
+      position: absolute;
+      left: 36px;
+      top: 30px;
+      bottom: 30px;
+      border-left: 1px dashed var(--color-line);
+    }
+
+    .arch-row {
+      position: relative;
+      display: grid;
+      grid-template-columns: 72px minmax(0, 1fr);
+      gap: 16px;
+      align-items: center;
+      padding: 8px 0;
+    }
+
+    .arch-mini {
+      display: block;
+      width: 72px;
+      height: auto;
+      overflow: visible;
+    }
+
+    .arch-row-text {
+      display: grid;
+      gap: 3px;
+    }
+
+    .arch-row-name {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--color-ink);
+    }
+
+    .arch-row-detail {
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--color-muted);
+    }
   }
 
   /* The diagram shrinks on phones, so its type is drawn larger to stay readable and a long

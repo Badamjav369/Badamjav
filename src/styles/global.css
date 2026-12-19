@@ -142,6 +142,12 @@ html.theme-vt::view-transition-new(root) {
   border-top: 1px solid var(--color-ink);
 }
 
+/* Jumping to a section (#work, #outside, #contact) leaves room for the fixed bar on top. */
+section[id],
+footer[id] {
+  scroll-margin-top: 88px;
+}
+
 .section-title {
   margin: 0;
   font-family: var(--font-display);
@@ -433,6 +439,8 @@ html[data-theme="dark"] .dock.is-floating {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
+  white-space: nowrap;
   min-height: 40px;
   padding: 0 16px 0 10px;
   border-radius: 999px;

@@ -574,7 +574,8 @@ const galaxies = Array.from({ length: 46 }, (_, i) => {
               {hobby.listTitle}
               <span>{people.length}</span>
             </h2>
-            <p class="sx-map-hint">{t.science.mapHint}</p>
+            <p class="sx-map-hint sx-map-hint--point">{t.science.mapHint}</p>
+            <p class="sx-map-hint sx-map-hint--touch">{t.science.mapHintTouch}</p>
           </div>
 
           <div class="cm-grid">
@@ -1474,6 +1475,21 @@ const galaxies = Array.from({ length: 46 }, (_, i) => {
     font-size: 15px;
     line-height: 1.55;
     color: var(--muted);
+  }
+
+  /* Touch screens get the hint about swiping and tapping instead of pointing. */
+  .sx-map-hint--touch {
+    display: none;
+  }
+
+  @media (hover: none) {
+    .sx-map-hint--point {
+      display: none;
+    }
+
+    .sx-map-hint--touch {
+      display: block;
+    }
   }
 
   .cm-grid {
